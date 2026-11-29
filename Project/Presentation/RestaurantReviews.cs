@@ -25,7 +25,7 @@ public static class RestaurantReviews
 
         int choice = ArrowNavigation.PrintMenu(ReviewPage, () =>
         {
-            Console.WriteLine($"Restaurant rating: {rating}/5\n");
+            Console.WriteLine($"Restaurant rating:\n{StarCalc(rating)} {rating}/5\n");
             Style.Normal($"{Style.LightGrey}──────────────────────────────────────\n");
             PrintAllReviews();
         });
@@ -84,7 +84,7 @@ public static class RestaurantReviews
 
     public static void TextReview()
     {
-        string[] YN = ["Yes", "No"];
+        string[] YN = ["Yes/", "No"];
 
         while (true)
         {
@@ -92,17 +92,15 @@ public static class RestaurantReviews
             {
                 Style.Normal("Would you like to specify your review?");
                 Style.Normal($"{Style.LightGrey}──────────────────────────────────────\n");
-            });
+            }, true);
 
             switch (choice)
             {
                 case 1:
-                    Style.Normal("Write your review:\n");
                     WriteText();
                     break;
                 case 2:
                     Style.Normal("No text was added!");
-                    Thread.Sleep(2000);
                     Style.WaitingAnimation();
                     break;
             }
@@ -113,14 +111,29 @@ public static class RestaurantReviews
 
     public static void WriteText()
     {
-        ReviewText = Console.ReadLine();
+        string[] cancel = ["Submit ", "Cancel"];
 
         while (true)
         {
-            if (!_logic.ValidateReviewText(ReviewText))
-                Style.Error("Invalid review text!");
-            else
-                break;
+            Console.Write("Write your review: ");
+            ReviewText = Console.ReadLine();
+            int choice = ArrowNavigation.SidewaysArrowNavigation(cancel, null, true);
+
+            switch (choice)
+            {
+                case 1:
+                    if (!_logic.ValidateReviewText(ReviewText))
+                        Style.Error("Invalid review text!");
+                    
+                    Style.Success("Succesfully added review!");
+                    Style.WaitingAnimation();
+                    break;
+                case 2:
+                    ReviewText = "";
+                    break;
+            }
+
+            break;
         }
     }
 
@@ -131,8 +144,30 @@ public static class RestaurantReviews
         foreach (ReviewModel review in reviews)
         {
             string name = _logic.GetNameById(review.AccountId);
-            Style.Normal($"{name} On: {review.CreatedAt}\n\nRating: {review.Rating}/5\n\n{review.ReviewText}\n");
+            Style.Normal($"{name} On: {review.CreatedAt}\n\nRating: {StarCalc(review.Rating)} {review.Rating}/5\n\n{review.ReviewText}\n");
             Style.Normal($"{Style.LightGrey}──────────────────────────────────────\n");
         }
+    }
+
+    public static string StarCalc(double rating)
+    {
+        string star = "";
+
+        for (int i = 0; i < rating; i++)
+        {
+            star += FullStar;
+        }
+
+        if (rating % 1 != 0)
+        {
+            star += HalfStar;
+        }
+
+        for (int i = star.Length; i < 5; i++)
+        {
+            star += EmptyStar;
+        }
+        
+        return star;
     }
 }

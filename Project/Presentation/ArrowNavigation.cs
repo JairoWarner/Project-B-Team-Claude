@@ -149,7 +149,7 @@ public static class ArrowNavigation
         }
     }
 
-    public static int SidewaysArrowNavigation(string[] menu, Action? header = null)
+    public static int SidewaysArrowNavigation(string[] menu, Action? header = null, bool showAll = false)
     {
         int choice = 0;
 
@@ -167,9 +167,10 @@ public static class ArrowNavigation
                     choice = menu.Length - 1;
 
                 if (choice == i)
-                {
-                    Style.Normal($"> {Style.Goud}{menu[i]}{Style.Reset}");
-                }
+                    Console.Write($"{Style.Goud}{menu[i]}{Style.Reset}");
+                
+                else if (showAll)
+                    Console.Write($"{menu[i]}");
             }
 
             ConsoleKeyInfo InputKey = Console.ReadKey();
