@@ -26,4 +26,16 @@ public class ReviewAccess
         string sql = $"SELECT AccountID, Rating, ReviewText, CreatedAt FROM {Table}";
         return _connection.Query<ReviewModel>(sql).ToList();
     }
+
+    public List<ReviewModel> GetMyReviews(Int64 id)
+    {
+        string sql = $"SELECT AccountID, Rating, ReviewText, CreatedAt FROM {Table} WHERE AccountID = {id}";
+        return _connection.Query<ReviewModel>(sql).ToList();
+    }
+
+    public void EditReviewById(Int64 id, ReviewModel review)
+    {
+        string sql = $"UPDATE {Table} SET rating = @Rating, reviewText = @ReviewText WHERE Id = @id";
+        _connection.Execute(sql, review);
+    }
 }

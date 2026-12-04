@@ -10,7 +10,7 @@ public static class ArrowNavigation
 
         while (true)
         {
-            Console.Clear();
+            Console.Write("\u001b[2J\u001b[3J\u001b[H");
             header?.Invoke();
             
             for (int i = 0; i < menu.Length; i++)
