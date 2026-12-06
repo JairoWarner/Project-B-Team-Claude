@@ -2,6 +2,14 @@ public static class RestaurantMap
 {
     private static RestaurantTableLogic _tableLogic = new();
     private static ReservationLogic _reservationLogic = new();
+
+    public static int[][] Tables =
+    [
+        [16, 17, 18, 19, 20, 21, 22, 23],
+        [1, 2, 3, 4, 5, 6, 7, 8],
+        [9, 10, 11, 12, 13],
+        [14, 15]
+    ];
     public static void Start(bool admin = false)
     {
         Style.Setup();
@@ -23,11 +31,15 @@ public static class RestaurantMap
         Console.ReadKey();
     }
 
-    private static string GetColor(int tableId, List<int> reservedIds, List<int> userIds)
+    private static string GetColor(int tableId, List<int> reservedIds, List<int> userIds, int? navId = null)
     {
         string color;
 
-        if (userIds.Contains(tableId))
+        if (tableId == navId)
+        {
+            color = Style.Wit;
+        }
+        else if (userIds.Contains(tableId))
         {
             color = Style.Goud;
         }
@@ -39,10 +51,11 @@ public static class RestaurantMap
         {
             color = Style.Groen;
         }
+        
         return color;
     }
 
-    public static void DrawMap(DateTime moment, List<int>? selectedIds = null, bool admin = false)
+    public static void DrawMap(DateTime moment, List<int>? selectedIds = null, bool admin = false, int? navId = null)
     {
         List<int> reservedIds = _reservationLogic.GetReservedTableIds(moment);
         List<int> userIds = _reservationLogic.GetUserTable(moment, (int)AccountsLogic.CurrentAccount!.Id);
@@ -65,66 +78,66 @@ public static class RestaurantMap
         Console.WriteLine("|     =======================================      |");
 
         Console.Write("|     ");
-        DrawBarSeat(16, reservedIds, userIds);
+        DrawBarSeat(16, reservedIds, userIds, navId);
         Console.Write(" ");
-        DrawBarSeat(17, reservedIds, userIds);
+        DrawBarSeat(17, reservedIds, userIds, navId);
         Console.Write(" ");
-        DrawBarSeat(18, reservedIds, userIds);
+        DrawBarSeat(18, reservedIds, userIds, navId);
         Console.Write(" ");
-        DrawBarSeat(19, reservedIds, userIds);
+        DrawBarSeat(19, reservedIds, userIds, navId);
         Console.Write(" ");
-        DrawBarSeat(20, reservedIds, userIds);
+        DrawBarSeat(20, reservedIds, userIds, navId);
         Console.Write(" ");
-        DrawBarSeat(21, reservedIds, userIds);
+        DrawBarSeat(21, reservedIds, userIds, navId);
         Console.Write(" ");
-        DrawBarSeat(22, reservedIds, userIds);
+        DrawBarSeat(22, reservedIds, userIds, navId);
         Console.Write(" ");
-        DrawBarSeat(23, reservedIds, userIds);
+        DrawBarSeat(23, reservedIds, userIds, navId);
         Console.WriteLine("      |");
 
         Console.WriteLine("|                                                  |");
 
         // 2 persoons tafels
         Console.Write("|  ");
-        DrawTable(1, reservedIds, userIds);
+        DrawTable(1, reservedIds, userIds, navId);
         Console.Write("  ");
-        DrawTable(2, reservedIds, userIds);
+        DrawTable(2, reservedIds, userIds, navId);
         Console.Write("  ");
-        DrawTable(3, reservedIds, userIds);
+        DrawTable(3, reservedIds, userIds, navId);
         Console.Write("  ");
-        DrawTable(4, reservedIds, userIds);
+        DrawTable(4, reservedIds, userIds, navId);
         Console.Write("  ");
-        DrawTable(5, reservedIds, userIds);
+        DrawTable(5, reservedIds, userIds, navId);
         Console.Write("  ");
-        DrawTable(6, reservedIds, userIds);
+        DrawTable(6, reservedIds, userIds, navId);
         Console.Write("  ");
-        DrawTable(7, reservedIds, userIds);
+        DrawTable(7, reservedIds, userIds, navId);
         Console.Write("  ");
-        DrawTable(8, reservedIds, userIds);
+        DrawTable(8, reservedIds, userIds, navId);
         Console.WriteLine("  |");
 
         Console.WriteLine("|                                                  |");
 
         // 4 persoons tafels
         Console.Write("|     ");
-        DrawTable(9, reservedIds, userIds);
+        DrawTable(9, reservedIds, userIds, navId);
         Console.Write("     ");
-        DrawTable(10, reservedIds, userIds);
+        DrawTable(10, reservedIds, userIds, navId);
         Console.Write("     ");
-        DrawTable(11, reservedIds, userIds);
+        DrawTable(11, reservedIds, userIds, navId);
         Console.Write("     ");
-        DrawTable(12, reservedIds, userIds);
+        DrawTable(12, reservedIds, userIds, navId);
         Console.Write("     ");
-        DrawTable(13, reservedIds, userIds);
+        DrawTable(13, reservedIds, userIds, navId);
         Console.WriteLine("     |");
 
         Console.WriteLine("|                                                  |");
 
         // 6 persoons tafels
         Console.Write("|              ");
-        DrawTable(14, reservedIds, userIds);
+        DrawTable(14, reservedIds, userIds, navId);
         Console.Write("              ");
-        DrawTable(15, reservedIds, userIds);
+        DrawTable(15, reservedIds, userIds, navId);
         Console.WriteLine("              |");
 
         Console.WriteLine("|                                                  |");
@@ -150,15 +163,15 @@ public static class RestaurantMap
         }
     }
 
-    private static void DrawTable(int tableId, List<int> reservedIds, List<int> userIds)
+    private static void DrawTable(int tableId, List<int> reservedIds, List<int> userIds, int? navId = null)
     {
-        string color = GetColor(tableId, reservedIds, userIds);
+        string color = GetColor(tableId, reservedIds, userIds, navId);
         Console.Write($"{color}[{tableId,2}]{Style.Reset}");
     }
 
-    private static void DrawBarSeat(int tableId, List<int> reservedIds, List<int> userIds)
+    private static void DrawBarSeat(int tableId, List<int> reservedIds, List<int> userIds, int? navId = null)
     {
-        string color = GetColor(tableId, reservedIds, userIds);
+        string color = GetColor(tableId, reservedIds, userIds, navId);
         Console.Write($"{color}[  ]{Style.Reset}");
     }
 }

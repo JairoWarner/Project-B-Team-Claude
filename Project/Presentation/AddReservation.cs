@@ -1,4 +1,5 @@
 using System;
+using Project.Presentation;
 
 public class AddReservation
 {
@@ -25,7 +26,8 @@ public class AddReservation
             return;
         }
 
-        if (_tableLogic.GetAvailableTables(reservationDate.Value, 1).Count == 0 && _tableLogic.GetFreeBarSeats(reservationDate.Value).Count == 0)
+        if (_tableLogic.GetAvailableTables(reservationDate.Value, 1).Count == 0 &&
+            _tableLogic.GetFreeBarSeats(reservationDate.Value).Count == 0)
         {
             Console.WriteLine("The selected time is fully booked. Please select another time or date.");
             Console.WriteLine("Press Enter to return to the main menu.");
@@ -75,7 +77,8 @@ public class AddReservation
     {
         while (true)
         {
-            Console.WriteLine("How many people are in your reservation?(MIN 1, MAX 8)(including children) (Enter M to return to the main menu)");
+            Console.WriteLine(
+                "How many people are in your reservation?(MIN 1, MAX 8)(including children) (Enter M to return to the main menu)");
             string? input = Console.ReadLine();
 
             if (input?.ToUpper() == "M")
@@ -110,7 +113,8 @@ public class AddReservation
     {
         while (true)
         {
-            Console.WriteLine($"How many children are in your reservation?(MIN 0, MAX {NumberOfPeople - 1}) (Enter M to return to the main menu)");
+            Console.WriteLine(
+                $"How many children are in your reservation?(MIN 0, MAX {NumberOfPeople - 1}) (Enter M to return to the main menu)");
             string? input = Console.ReadLine();
 
             if (input?.ToUpper() == "M")
@@ -147,7 +151,8 @@ public class AddReservation
         DateTime reservationDate;
         while (true)
         {
-            Console.WriteLine("What date would you like to make the reservation for? (dd-mm-yyyy) (Enter M to return to the main menu)");
+            Console.WriteLine(
+                "What date would you like to make the reservation for? (dd-mm-yyyy) (Enter M to return to the main menu)");
             string? input = Console.ReadLine();
 
             if (input?.ToUpper() == "M")
@@ -155,14 +160,16 @@ public class AddReservation
                 return null;
             }
 
-            if (!DateTime.TryParseExact(input, "dd-MM-yyyy", null, System.Globalization.DateTimeStyles.None, out reservationDate))
+            if (!DateTime.TryParseExact(input, "dd-MM-yyyy", null, System.Globalization.DateTimeStyles.None,
+                    out reservationDate))
             {
                 Console.WriteLine("Invalid date format. Please enter the date in the format dd-mm-yyyy:");
                 continue;
             }
 
             DateTime currentTime = DateTime.Now;
-            ReservationDateTimeValidationResult dateValidation = ReservationLogic.ValidateReservationDate(reservationDate, currentTime);
+            ReservationDateTimeValidationResult dateValidation =
+                ReservationLogic.ValidateReservationDate(reservationDate, currentTime);
             if (dateValidation != ReservationDateTimeValidationResult.Valid)
             {
                 Console.WriteLine(GetValidationMessage(dateValidation));
@@ -176,7 +183,8 @@ public class AddReservation
         DateTime reservationTime;
         while (true)
         {
-            Console.WriteLine("What time would you like to make the reservation for? (hh:mm) (Enter M to return to the main menu)");
+            Console.WriteLine(
+                "What time would you like to make the reservation for? (hh:mm) (Enter M to return to the main menu)");
             string? input = Console.ReadLine();
 
             if (input?.ToUpper() == "M")
@@ -184,18 +192,21 @@ public class AddReservation
                 return null;
             }
 
-            if (DateTime.TryParseExact(input, "HH:mm", null, System.Globalization.DateTimeStyles.None, out reservationTime))
+            if (DateTime.TryParseExact(input, "HH:mm", null, System.Globalization.DateTimeStyles.None,
+                    out reservationTime))
             {
                 DateTime reservationDateTime = reservationDate.Date.Add(reservationTime.TimeOfDay);
                 DateTime currentTime = DateTime.Now;
-                ReservationDateTimeValidationResult validation = ReservationLogic.ValidateReservationDateTime(reservationDateTime, currentTime);
+                ReservationDateTimeValidationResult validation =
+                    ReservationLogic.ValidateReservationDateTime(reservationDateTime, currentTime);
                 if (validation != ReservationDateTimeValidationResult.Valid)
                 {
                     Console.WriteLine(GetValidationMessage(validation));
                     continue;
                 }
 
-                if (ReservationLogic.NeedsShortNoticeConfirmation(reservationDateTime, currentTime) && !ConfirmShortNoticeReservation())
+                if (ReservationLogic.NeedsShortNoticeConfirmation(reservationDateTime, currentTime) &&
+                    !ConfirmShortNoticeReservation())
                 {
                     return null;
                 }
@@ -215,28 +226,37 @@ public class AddReservation
 
     public List<int>? AskTable(DateTime reservationDate, int numberOfPeople, int? excludedReservationId = null)
     {
-        List<RestaurantTableModel> availableTables =
-            _tableLogic.GetAvailableTables(reservationDate, numberOfPeople, excludedReservationId);
+        List<RestaurantTableModel> availableTables = _tableLogic.GetAvailableTables(reservationDate, numberOfPeople, excludedReservationId);
         List<int> freeBarSeats = _tableLogic.FindBarSeats(reservationDate, numberOfPeople, excludedReservationId);
+        
         if (availableTables.Count == 0 && freeBarSeats.Count == 0)
         {
             Console.WriteLine($"There are no available tables or bar seats for {numberOfPeople} people at the selected time.");
             Console.WriteLine("Press Enter to return to the main menu.");
             Console.ReadLine();
+            
             return null;
         }
 
         while (true)
         {
-            Console.Clear();
-            RestaurantMap.DrawMap(reservationDate);
-
-            Style.Normal("\nEnter the table number or 'B' for the bar: ");
-            string? input = Console.ReadLine();
-
-            if (input?.ToUpper() == "B")
+            int choice = ArrowNavigation.MapNavigation(RestaurantMap.Tables, navId =>
             {
-                Console.Clear();
+                Style.Setup();
+                Style.Title("Select a table");
+
+                RestaurantMap.DrawMap(reservationDate, navId: navId);
+
+                Style.Normal("Use the arrow keys to navigate.");
+                Style.Normal("Press Enter to select.");
+                Style.Normal("Press Escape to go back.");
+            });
+
+            if (choice == -1)
+                return null;
+            
+            if (choice >= 16 && choice <= 23)
+            {
                 List<int> barSeats = _tableLogic.FindBarSeats(reservationDate, numberOfPeople, excludedReservationId);
 
                 if (barSeats.Count != numberOfPeople)
@@ -246,25 +266,24 @@ public class AddReservation
                     Console.ReadKey();
                     continue;
                 }
-                RestaurantMap.DrawMap(reservationDate, barSeats);
-                Style.Normal("Are you sure? (Y/N)");
-                string? confirm = Console.ReadLine();
-                if (confirm?.ToUpper() != "Y")
+
+                string[] menu = [$"Yes{Style.Wit} - {Style.Reset}", "No"];
+
+                int yesNoChoice = ArrowNavigation.SidewaysArrowNavigation(menu, () =>
+                {
+                    RestaurantMap.DrawMap(reservationDate, barSeats);
+                    Style.Normal("Are you sure?");
+                });
+
+                if (yesNoChoice == 2)
                 {
                     continue;
                 }
+
                 Console.Clear();
                 return barSeats;
             }
 
-            if (!int.TryParse(input, out int choice))
-            {
-                Console.WriteLine("Please enter a table number or 'B' for the bar");
-                Console.ReadKey();
-                continue;
-            }
-
-            // Check of choice in availableTables zit
             bool found = false;
             foreach (RestaurantTableModel table in availableTables)
             {
@@ -273,17 +292,20 @@ public class AddReservation
                     found = true;
                 }
             }
-
+            
             if (found)
             {
                 Console.Clear();
-                RestaurantMap.DrawMap(reservationDate, [choice]);
-                Style.Normal("Are you sure? (Y/N)");
-                string? confirm = Console.ReadLine();
-                if (confirm?.ToUpper() != "Y")
+                string[] yesNoChoice2 = [$"Yes{Style.Wit} - {Style.Reset}", "No"];
+
+                int choice2 = ArrowNavigation.SidewaysArrowNavigation(yesNoChoice2,
+                    () => { RestaurantMap.DrawMap(reservationDate, [choice]); }, true);
+
+                if (choice2 == 2)
                 {
                     continue;
                 }
+
                 Console.Clear();
                 return [choice];
             }
@@ -316,7 +338,8 @@ public class AddReservation
     private static bool ConfirmShortNoticeReservation()
     {
         Console.WriteLine("You have put in a reservation less than 48 before the reservation");
-        Console.WriteLine("if you want to cancel the reservation after confirming, a fine of 30 dollars has to be paid");
+        Console.WriteLine(
+            "if you want to cancel the reservation after confirming, a fine of 30 dollars has to be paid");
 
         while (true)
         {

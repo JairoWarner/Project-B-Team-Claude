@@ -27,15 +27,21 @@ public class ReviewAccess
         return _connection.Query<ReviewModel>(sql).ToList();
     }
 
-    public List<ReviewModel> GetMyReviews(Int64 id)
+    public List<ReviewModel> GetMyReviews(long id)
     {
-        string sql = $"SELECT AccountID, Rating, ReviewText, CreatedAt FROM {Table} WHERE AccountID = {id}";
-        return _connection.Query<ReviewModel>(sql).ToList();
+        string sql = $"SELECT Id, AccountID, Rating, ReviewText, CreatedAt FROM {Table} WHERE AccountID = @Id";
+        return _connection.Query<ReviewModel>(sql, new { Id = id }).ToList();
     }
 
-    public void EditReviewById(Int64 id, ReviewModel review)
+    public void EditReviewById(ReviewModel review)
+{
+    string sql = $"UPDATE {Table} SET rating = @Rating, reviewText = @ReviewText WHERE Id = @Id";
+
+    _connection.Execute(sql, new
     {
-        string sql = $"UPDATE {Table} SET rating = @Rating, reviewText = @ReviewText WHERE Id = @id";
-        _connection.Execute(sql, review);
-    }
+        Rating = review.Rating,
+        ReviewText = review.ReviewText,
+        Id = review.Id
+    });
+}
 }

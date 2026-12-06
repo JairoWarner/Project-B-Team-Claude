@@ -15,7 +15,7 @@ public class EditReview
 
     public static void ShowMyReviews()
     {
-        List<string> list = [];
+        List<string> list = new();
 
         foreach (ReviewModel review in Reviews)
         {
@@ -26,6 +26,10 @@ public class EditReview
         int choice = ArrowNavigation.PrintMenu(list.ToArray(), () =>
         { });
         
+        EditRating();
+        EditText();
+        
+        _logic.EditReview(Reviews[choice - 1].Id, Rating, ReviewText);
     }
 
     public static void EditRating()
@@ -53,14 +57,10 @@ public class EditReview
         while (true)
         {
             choice = ArrowNavigation.SidewaysArrowNavigation(ReviewPage);
-            
             GetRating(choice);
-            EditText();
 
             break;
         }
-
-        _logic.EditReview(choice, Rating, ReviewText);
     }
     
     public static void GetRating(int rating)
