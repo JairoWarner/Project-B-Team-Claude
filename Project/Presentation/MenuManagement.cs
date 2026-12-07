@@ -23,19 +23,20 @@ public class MenuManagement
 
         while (true)
         {
-            Style.Setup();
-            Style.Title("MENU MANAGEMENT");
-
-            int choice = ArrowNavigation.PrintMenu(options);
+            int choice = ArrowNavigation.PrintMenu(options, () =>
+            {
+                Style.Setup();
+                Style.Title("MENU MANAGEMENT");
+            });
 
             switch (choice)
             {
                 case 1:
-                    AddFood();
+                    AddFood<FoodModel>();
                     break;
 
                 case 2:
-                    RemoveFood();
+                    RemoveFood<FoodModel>();
                     break;
 
                 case 3:
@@ -43,7 +44,8 @@ public class MenuManagement
                     break;
 
                 case 4:
-                    return;
+                    AdminMenu.Start();
+                    break;
             }
         }
     }
@@ -54,40 +56,29 @@ public class MenuManagement
 
         while (true)
         {
-            Style.Setup();
-            Style.Title("SELECT MENU");
+            List<string> menu = new();
 
             for (int i = 0; i < menus.Count; i++)
             {
-                Style.Normal($"{i + 1}. {menus[i].Name}");
+                menu.Add($"{i + 1}. {menus[i].Name}");
             }
 
-            Style.Normal("0. Go back");
+            menu.Add("0. Go back");
 
-            Console.Write("\nChoose menu: ");
-
-            if (!int.TryParse(Console.ReadLine(), out int choice))
+            int choice = ArrowNavigation.PrintMenu(menu.ToArray(), () =>
             {
-                Style.Error("Invalid choice.");
-                Console.ReadKey(true);
-                continue;
-            }
+                Style.Setup();
+                Style.Title("SELECT MENU");
+            });
 
-            if (choice == 0)
+            if (choice == 4)
                 return null;
-
-            if (choice < 1 || choice > menus.Count)
-            {
-                Style.Error("Menu does not exist.");
-                Console.ReadKey(true);
-                continue;
-            }
 
             return menus[choice - 1].ID;
         }
     }
 
-    private void AddFood()
+    private void AddFood<T>()
     {
         long? selectedMenu = SelectMenu();
 
@@ -98,10 +89,9 @@ public class MenuManagement
 
         while (true)
         {
-            Style.Setup();
-            Style.Title("ADD EXISTING FOOD TO MENU");
-
             List<FoodModel> foods = logic.GetFoodNotInMenu(menuId);
+            
+            T[] menuItems = foods.OrderBy(f => f.ID).Cast<T>().ToArray();
 
             if (foods.Count == 0)
             {
@@ -110,24 +100,16 @@ public class MenuManagement
                 return;
             }
 
-            foreach (FoodModel food in foods.OrderBy(f => f.ID))
+            int choice = ArrowNavigation.PrintMenu(menuItems, () =>
             {
-                Style.Normal($"{food.ID}. {food.FoodName} | {food.Category} | €{food.Price:0.00}");
-            }
+                Style.Setup();
+                Style.Title("ADD EXISTING FOOD TO MENU");
+            }, true);
 
-            Console.Write("\nEnter Food ID (0 to go back): ");
-
-            if (!long.TryParse(Console.ReadLine(), out long foodId))
-            {
-                Style.Error("Invalid Food ID.");
-                Console.ReadKey(true);
-                continue;
-            }
-
-            if (foodId == 0)
+            if (choice == foods.Count + 1)
                 return;
 
-            bool success = logic.AddFoodToMenu(menuId, foodId);
+            bool success = logic.AddFoodToMenu(menuId, foods[choice].ID);
 
             if (success)
                 Style.Success("Item successfully added to menu!");
@@ -138,7 +120,7 @@ public class MenuManagement
         }
     }
 
-    private void RemoveFood()
+    private void RemoveFood<T>()
     {
         long? selectedMenu = SelectMenu();
 
@@ -152,53 +134,34 @@ public class MenuManagement
             Style.Setup();
             Style.Title("REMOVE FOOD FROM MENU");
 
-            List<FoodModel> foods =
-                logic.GetFoodByMenu(menuId);
+            List<FoodModel> foods = logic.GetFoodByMenu(menuId);
+            
+            T[] menuItems = foods.OrderBy(f => f.ID).Cast<T>().ToArray();
 
-            if (foods.Count == 0)
+            int choice = ArrowNavigation.PrintMenu(menuItems, () =>
             {
-                Style.Normal("This menu contains no products.");
-                Console.ReadKey(true);
+                Style.Setup();
+                Style.Title("REMOVE EXISTING FOOD TO MENU");
+            }, true);
+            
+            if (choice == foods.Count + 1)
                 return;
-            }
+            
+            string[] YesNoMenu = [$"Yes {Style.Wit}-{Style.Reset}", "No"];
 
-            foreach (FoodModel food in foods.OrderBy(f => f.ID))
+            int choice2 = ArrowNavigation.SidewaysArrowNavigation(YesNoMenu, () =>
             {
-                Style.Normal(
-                    $"{food.ID}. {food.FoodName} | {food.Category} | €{food.Price:0.00}");
-            }
+                Console.Write("Are you sure?");
+            }, true);
 
-            Console.Write("\nEnter Food ID to remove (0 to go back): ");
-
-            if (!long.TryParse(Console.ReadLine(), out long foodId))
-            {
-                Style.Error("Invalid Food ID.");
-                Console.ReadKey(true);
-                continue;
-            }
-
-            if (foodId == 0)
-                return;
-
-            if (!foods.Any(f => f.ID == foodId))
-            {
-                Style.Error("This item is not in the selected menu.");
-                Console.ReadKey(true);
-                continue;
-            }
-
-            Console.Write("Are you sure? (Y/N): ");
-
-            string confirmation = Console.ReadLine() ?? "";
-
-            if (!confirmation.Equals("Y", StringComparison.OrdinalIgnoreCase))
+            if (choice2 == 2)
             {
                 Style.Normal("Removal cancelled.");
                 Console.ReadKey(true);
                 continue;
             }
 
-            bool success = logic.RemoveFoodFromMenu(menuId, foodId);
+            bool success = logic.RemoveFoodFromMenu(menuId, foods[choice].ID);
 
             if (success)
                 Style.Success("Item removed from menu.");

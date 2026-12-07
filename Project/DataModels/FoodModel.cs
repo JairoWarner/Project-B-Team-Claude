@@ -20,6 +20,6 @@ public class FoodModel
 
     public override string ToString()
     {
-        return $"{ID}: {FoodName} - €{Price}";
+        return $"{ID}. {FoodName} | {Category} | €{Price}";
     }
 }
