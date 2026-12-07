@@ -14,10 +14,12 @@ public class AdminAddRes
 
         AddReservation reservationInput = new();
         DateTime reservationTime;
+        long userId;
 
         if (walkIn)
         {
             reservationTime = DateTime.Now;
+            userId = WalkInAccountId;
 
             if (!reservationInput.AskPeople())
             {
@@ -26,6 +28,48 @@ public class AdminAddRes
         }
         else
         {
+
+            while (true)
+            {
+                Style.Normal("Does the user have an account? (Y/N)");
+                string? accountInput = Console.ReadLine();
+                if (accountInput?.ToUpper() != "Y" && accountInput?.ToUpper() != "N")
+                {
+                    Style.Error("Invalid input");
+                    continue;
+                }
+                if (accountInput.ToUpper() == "N")
+                {
+                    userId = WalkInAccountId;
+                    break;
+                }
+                else
+                {
+                    Style.Normal("Enter the email of the customer. (Press M to go back)");
+                    string? email = Console.ReadLine();
+
+                    if (email?.ToUpper() == "M")
+                    {
+                        return;
+                    }
+
+                    if (email == null)
+                    {
+                        email = "";
+                    }
+                    AccountModel? customer = AccountsLogic.GetAccountByEmail(email);
+
+                    if (customer == null)
+                    {
+                        Style.Error("No account found with this email.");
+                        continue;
+                    }
+
+                    userId = customer.Id;
+                    break;
+                }
+            }
+
             DateTime? chosenTime = reservationInput.AskDateAndTime();
             if (chosenTime is null)
             {
@@ -60,7 +104,7 @@ public class AdminAddRes
             {
                 ReservationModel reservation = new()
                 {
-                    UserID = WalkInAccountId,
+                    UserID = userId,
                     SelectedTableId = tableId,
                     ReservationDate = reservationTime.Date,
                     ReservationTime = reservationTime,
