@@ -166,7 +166,7 @@ public class AccountsLogic
     public static void CreateAccount(string firstName, string lastName, string email, string password, string phonenumber, string DateofBirth)
     {
         string HashedPassword = HashPassword(password);
-        
+
         var account = new AccountModel(0, $"{firstName} {lastName}", email, HashedPassword, phonenumber, CustomerRole.Customer, DateofBirth);
         _access.Write(account);
     }
@@ -221,7 +221,7 @@ public class AccountsLogic
             return string.Equals(password, storedHash, StringComparison.Ordinal);
         }
     }
-    
+
     public static void UpdateEmail(string email)
     {
         if (CurrentAccount == null)
@@ -234,7 +234,7 @@ public class AccountsLogic
 
         _access.UpdateInfo(CurrentAccount);
     }
-    
+
     public static void UpdateName(string name)
     {
         if (CurrentAccount == null)
@@ -247,7 +247,7 @@ public class AccountsLogic
 
         _access.UpdateInfo(CurrentAccount);
     }
-    
+
     public static void UpdatePhone(string phone)
     {
         if (CurrentAccount == null)
@@ -260,7 +260,7 @@ public class AccountsLogic
 
         _access.UpdateInfo(CurrentAccount);
     }
-    
+
     public static void UpdateDateOfBirth(string dateOfBirth)
     {
         if (CurrentAccount == null)
@@ -272,5 +272,10 @@ public class AccountsLogic
         CurrentAccount.DateOfBirth = dateOfBirth;
 
         _access.UpdateInfo(CurrentAccount);
+    }
+
+    public static AccountModel? GetAccountByEmail(string email)
+    {
+        return _access.GetByEmail(email);
     }
 }
