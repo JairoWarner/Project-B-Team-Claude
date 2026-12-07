@@ -226,9 +226,7 @@ public class OrderFood
                 ? $" {Style.Rood}(Alcoholic){Style.Reset}"
                 : "";
 
-            Style.Normal($"{food.ID}    {food.FoodName}{alcoholic} - {Style.Goud}€{food.Price:0.00}{Style.Reset}\n      {food.Description}"
-);
-            );
+            Style.Normal($"{food.ID}    {food.FoodName}{alcoholic} - {Style.Goud}€{food.Price:0.00}{Style.Reset}\n      {food.Description}");
         }
     }
 
