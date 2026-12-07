@@ -32,6 +32,9 @@ public static class RestaurantReviews
                 EditReview.ShowMyReviews();
                 break;
             case 4:
+                DeleteReview.DeleteMyReview();
+                break;
+            case 5:
                 CustomerMenu.Start();
                 break;
         }
