@@ -12,6 +12,12 @@ public class RestaurantTableAccess
         return _connection.Query<RestaurantTableModel>(sql).ToList();
     }
 
+    public RestaurantTableModel? GetTableById(int tableId)
+    {
+        string sql = $"SELECT ID AS TableId, Available, Seats FROM {Table} WHERE ID = @TableId";
+        return _connection.QuerySingleOrDefault<RestaurantTableModel>(sql, new { TableId = tableId });
+    }
+
     public List<int> GetFreeBarSeats(DateTime moment, int? excludedReservationId = null)
     {
         string sql = $@"SELECT ID FROM {Table}

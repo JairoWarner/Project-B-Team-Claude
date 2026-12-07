@@ -4,30 +4,33 @@ public static class ArrowNavigation
 {
     public static string CurrentChoice { get; set; }
     
-    public static int PrintMenu(string[] menu, Action? header = null)
+    public static int PrintMenu<T>(T[] menu, Action? header = null, bool goBack = false)
     {
         int choice = 0;
+        int count = menu.Length + (goBack ? 1 : 0);
 
         while (true)
         {
-            Console.Clear();
+            Console.Write("\u001b[2J\u001b[3J\u001b[H");
             header?.Invoke();
             
-            for (int i = 0; i < menu.Length; i++)
+            for (int i = 0; i < count; i++)
             {
                 if (choice < 0)
-                    choice = menu.Length - 1;
+                    choice = count - 1;
 
-                if (choice > menu.Length - 1)
+                if (choice > count - 1)
                     choice = 0;
-
+                
+                string text = i == menu.Length ? "Go back" : $"{menu[i]}";
+                
                 if (choice != i)
-                    Style.Normal(menu[i]);
+                    Style.Normal(text);
 
                 if (choice == i)
                 {
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Style.Normal($"> {Style.Groen}{menu[i]}{Style.Reset}");
+                    Style.Normal($"> {Style.Groen}{text}{Style.Reset}");
                     Console.ResetColor();
                 }
             }
@@ -181,6 +184,44 @@ public static class ArrowNavigation
                 choice++;
             if (InputKey.Key == ConsoleKey.Enter)
                 return choice + 1;
+        }
+    }
+    
+    public static int MapNavigation(int[][] menu, Action<int> drawMap)
+    {
+        int row = 0;
+        int col = 0;
+
+        while (true)
+        {
+            Console.Write("\u001b[2J\u001b[3J\u001b[H");
+            
+            int selectedTable = menu[row][col];
+
+            drawMap(selectedTable);
+            
+            ConsoleKeyInfo InputKey = Console.ReadKey();
+
+            if (InputKey.Key == ConsoleKey.UpArrow)
+                row--;
+            
+            if (InputKey.Key == ConsoleKey.DownArrow)
+                row++;
+            
+            if (InputKey.Key == ConsoleKey.LeftArrow)
+                col--;
+            
+            if (InputKey.Key == ConsoleKey.RightArrow)
+                col++;
+            
+            if (InputKey.Key == ConsoleKey.Enter)
+                return selectedTable;
+
+            if (InputKey.Key == ConsoleKey.Escape)
+                return -1;
+            
+            row = Math.Clamp(row, 0, menu.Length - 1);
+            col = Math.Clamp(col, 0, menu[row].Length - 1);
         }
     }
 }

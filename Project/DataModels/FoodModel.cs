@@ -17,4 +17,9 @@ public class FoodModel
         Category = category;
         IsAlcoholic = isAlcoholic;
     }
+
+    public override string ToString()
+    {
+        return $"{ID}: {FoodName} - €{Price}";
+    }
 }

@@ -1,4 +1,6 @@
 
+using Project.Presentation;
+
 public class OrderFood
 {
     private readonly OrderLogic _orderLogic = new();
@@ -26,21 +28,20 @@ public class OrderFood
     {
         while (true)
         {
-            Style.Setup();
-            Style.Title("Do you want to pre-order food and drinks?");
-            Style.Normal("Y: Yes");
-            Style.Normal("N: No, continue without an order");
+            string[] menu = [$"Yes{Style.Wit} - {Style.Reset}", "No"];
 
-            string input = (Console.ReadLine() ?? "").Trim().ToUpper();
+            int choice = ArrowNavigation.SidewaysArrowNavigation(menu, () =>
+            {
+                Style.Setup();
+                Style.Title("Do you want to pre-order food and drinks?");
+                Console.WriteLine();
+            }, true);
 
-            if (input == "Y")
+            if (choice == 1)
                 return true;
 
-            if (input == "N")
+            if (choice == 2)
                 return false;
-
-            Style.Error("Please enter Y or N");
-            Pause();
         }
     }
 
@@ -53,21 +54,22 @@ public class OrderFood
             Style.Setup();
             Style.Title("Which menu do you want to order from?");
 
+            List<string> menu = new();
+            
             for (int i = 0; i < menus.Count; i++)
             {
-                Style.Normal($"{i + 1}: {menus[i].Name}");
+                menu.Add($"{i + 1}: {menus[i].Name}");
             }
 
-            Style.Normal($"{menus.Count + 1}: Finish order");
-            Style.Normal("B: Back to reservation");
+            menu.Add($"{menus.Count + 1}: Finish order");
+            menu.Add("5: Back to reservation");
 
-            string input = (Console.ReadLine() ?? "").Trim().ToUpper();
+            int choice = ArrowNavigation.PrintMenu(menu.ToArray());
 
-            if (input == "B")
+            if (choice == 5)
                 return;
 
-            if (!int.TryParse(input, out int choice) ||
-                choice < 1 || choice > menus.Count + 1)
+            if (choice < 1 || choice > menus.Count + 1)
             {
                 Style.Error("That option doesn't exist");
                 Pause();
@@ -77,34 +79,27 @@ public class OrderFood
             if (choice == menus.Count + 1)
                 return;
 
-            OrderFromMenu(menus[choice - 1], age);
+            OrderFromMenu<FoodModel>(menus[choice - 1], age);
         }
     }
 
-    private void OrderFromMenu(MenuModel menu, int age)
+    private void OrderFromMenu<T>(MenuModel menu, int age)
     {
         List<FoodModel> foods = _foodLogic.GetMenu((int)menu.ID);
+        
+        T[] menuItems = foods.Cast<T>().ToArray();
 
         while (true)
         {
             Style.Setup();
             ShowMenu(menu, foods);
 
-            Style.Normal("");
-            Style.Normal("Enter an item ID to order or view information.");
-            Style.Normal("B: Back to menu selection");
+            int choice = ArrowNavigation.PrintMenu(menuItems, null, true);
 
-            string input = (Console.ReadLine() ?? "").Trim().ToUpper();
-
-            if (input == "B")
+            if (choice == foods.Count + 1)
                 return;
 
-            FoodModel? food = null;
-
-            if (long.TryParse(input, out long id))
-            {
-                food = foods.FirstOrDefault(item => item.ID == id);
-            }
+            FoodModel food = foods[choice - 1];
 
             if (food is null)
             {
@@ -121,16 +116,15 @@ public class OrderFood
     {
         while (true)
         {
-            Style.Setup();
-            Style.Title(food.FoodName);
+            string[] menu = ["1: Order", "2: Information", "3: Back"];
 
-            Style.Normal("1: Order");
-            Style.Normal("2: Information");
-            Style.Normal("3: Back");
+            int choice = ArrowNavigation.PrintMenu(menu, () =>
+            {
+                Style.Setup();
+                Style.Title(food.FoodName);
+            });
 
-            string input = (Console.ReadLine() ?? "").Trim().ToUpper();
-
-            if (input == "1")
+            if (choice == 1)
             {
                 if (food.IsAlcoholic == 1 && age < 18)
                 {
@@ -162,18 +156,15 @@ public class OrderFood
                 return;
             }
 
-            if (input == "2")
+            if (choice == 2)
             {
                 ShowInformation(food);
                 Pause();
                 continue;
             }
 
-            if (input == "3")
+            if (choice == 3)
                 return;
-
-            Style.Error("That option doesn't exist");
-            Pause();
         }
     }
 
@@ -227,9 +218,7 @@ public class OrderFood
                 ? $" {Style.Rood}(Alcoholic){Style.Reset}"
                 : "";
 
-            Style.Normal(
-                $"{food.ID}    {food.FoodName}{alcoholic} - {Style.Goud}€{food.Price:0.00}{Style.Reset}"
-            );
+            Style.Normal($"{food.ID}    {food.FoodName}{alcoholic} - {Style.Goud}€{food.Price:0.00}{Style.Reset}\n      {food.Description}");
         }
     }
 

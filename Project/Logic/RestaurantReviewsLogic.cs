@@ -7,6 +7,7 @@ namespace Project.Logic;
 public class RestaurantReviewsLogic
 {
     ReviewAccess _reviewAccess =  new ReviewAccess();
+    AccountModel CurrentAccount = AccountsLogic.CurrentAccount;
     
     public double CalculateRating(int rating)
     {
@@ -67,5 +68,21 @@ public class RestaurantReviewsLogic
         string name = accountAccess.GetNameByID(id);
 
         return name;
+    }
+
+    public List<ReviewModel> GetMyReviews()
+    {
+        List<ReviewModel> reviews = _reviewAccess.GetMyReviews(CurrentAccount.Id);
+        return reviews;
+    }
+
+    public void EditReview(int id, double rating, string reviewText)
+    {
+        AccountModel? currentAccount = AccountsLogic.CurrentAccount;
+
+        var review = new ReviewModel(id, currentAccount.Id, 
+            rating, reviewText, DateTime.Now);
+
+        _reviewAccess.EditReviewById(review);
     }
 }
