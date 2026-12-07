@@ -13,7 +13,8 @@ public class CustomerMenu
             "4: Food menu",
             "5: About Us",
             "6: Reviews",
-            "7: Log out"
+            "7: Shop",
+            "8: Log out"
         ];
         
         while (true)
@@ -56,8 +57,12 @@ public class CustomerMenu
                 case 6:
                     RestaurantReviews.ReviewStart();
                     break;
-                
+
                 case 7:
+                    Shop.Start();
+                    break;
+                
+                case 8:
                     Console.Clear();
                     Console.WriteLine("You have been logged out");
                     UserLogin.LoginStart();
