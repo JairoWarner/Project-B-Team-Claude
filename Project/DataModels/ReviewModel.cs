@@ -2,7 +2,7 @@
 
 public class ReviewModel
 {
-    public Int64 Id { get; set; }
+    public int Id { get; set; }
     public Int64 AccountId { get; set; }
     public double Rating { get; set; }
     public string ReviewText { get; set; }
@@ -12,7 +12,7 @@ public class ReviewModel
     {
     }
     
-    public ReviewModel(Int64 id, Int64 accountId, double rating, string reviewText, DateTime createdAt)
+    public ReviewModel(int id, Int64 accountId, double rating, string reviewText, DateTime createdAt)
     {
         Id = id;
         AccountId = accountId;

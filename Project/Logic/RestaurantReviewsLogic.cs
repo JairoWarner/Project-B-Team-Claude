@@ -76,12 +76,13 @@ public class RestaurantReviewsLogic
         return reviews;
     }
 
-    public void EditReview(Int64 id, double rating, string reviewText)
+    public void EditReview(int id, double rating, string reviewText)
     {
         AccountModel? currentAccount = AccountsLogic.CurrentAccount;
-        DateTime dateTimeNow = DateTime.Now;
-        
-        var review = new ReviewModel(0, currentAccount.Id, rating, reviewText, dateTimeNow);
-        _reviewAccess.EditReviewById(id, review);
+
+        var review = new ReviewModel(id, currentAccount.Id, 
+            rating, reviewText, DateTime.Now);
+
+        _reviewAccess.EditReviewById(review);
     }
 }
