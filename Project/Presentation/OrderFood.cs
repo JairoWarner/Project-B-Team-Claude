@@ -125,8 +125,7 @@ public class OrderFood
             Style.Title(food.FoodName);
 
             Style.Normal("1: Order");
-            Style.Normal("2: Information");
-            Style.Normal("3: Back");
+            Style.Normal("2: Back");
 
             string input = (Console.ReadLine() ?? "").Trim().ToUpper();
 
@@ -227,8 +226,8 @@ public class OrderFood
                 ? $" {Style.Rood}(Alcoholic){Style.Reset}"
                 : "";
 
-            Style.Normal(
-                $"{food.ID}    {food.FoodName}{alcoholic} - {Style.Goud}€{food.Price:0.00}{Style.Reset}"
+            Style.Normal($"{food.ID}    {food.FoodName}{alcoholic} - {Style.Goud}€{food.Price:0.00}{Style.Reset}\n      {food.Description}"
+);
             );
         }
     }
