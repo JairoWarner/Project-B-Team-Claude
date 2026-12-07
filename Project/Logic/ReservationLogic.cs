@@ -148,6 +148,18 @@ public class ReservationLogic
             throw new InvalidOperationException("Number of children must be at least 0 and lower than the total number of people");
         }
 
+        RestaurantTableModel? table = _tableAccess.GetTableById(reservation.SelectedTableId);
+        if (table is null)
+        {
+            throw new InvalidOperationException("The selected table could not be found.");
+        }
+
+        if (table.Seats < reservation.NumberOfPeople)
+        {
+            throw new InvalidOperationException(
+                $"The selected table has only {table.Seats} seats, but the change is for {reservation.NumberOfPeople} people.");
+        }
+
         _access.Update(reservation);
     }
 
