@@ -101,8 +101,7 @@ public class MenuManagement
             Style.Setup();
             Style.Title("ADD EXISTING FOOD TO MENU");
 
-            List<FoodModel> foods =
-                logic.GetFoodNotInMenu(menuId);
+            List<FoodModel> foods = logic.GetFoodNotInMenu(menuId);
 
             if (foods.Count == 0)
             {
@@ -111,10 +110,9 @@ public class MenuManagement
                 return;
             }
 
-            foreach (FoodModel food in foods)
+            foreach (FoodModel food in foods.OrderBy(f => f.ID))
             {
-                Style.Normal(
-                    $"{food.ID}. {food.FoodName} | {food.Category} | €{food.Price:0.00}");
+                Style.Normal($"{food.ID}. {food.FoodName} | {food.Category} | €{food.Price:0.00}");
             }
 
             Console.Write("\nEnter Food ID (0 to go back): ");
@@ -164,7 +162,7 @@ public class MenuManagement
                 return;
             }
 
-            foreach (FoodModel food in foods)
+            foreach (FoodModel food in foods.OrderBy(f => f.ID))
             {
                 Style.Normal(
                     $"{food.ID}. {food.FoodName} | {food.Category} | €{food.Price:0.00}");
