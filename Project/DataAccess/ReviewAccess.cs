@@ -11,7 +11,8 @@ public class ReviewAccess
 
     public void AddReview(ReviewModel review)
     {
-        string sql = $"INSERT INTO {Table} (accountID, rating, reviewText, createdAt) VALUES (@AccountId, @Rating, @ReviewText, @CreatedAt)";
+        string sql =
+            $"INSERT INTO {Table} (accountID, rating, reviewText, createdAt) VALUES (@AccountId, @Rating, @ReviewText, @CreatedAt)";
         _connection.Execute(sql, review);
     }
 
@@ -34,14 +35,14 @@ public class ReviewAccess
     }
 
     public void EditReviewById(ReviewModel review)
-{
-    string sql = $"UPDATE {Table} SET rating = @Rating, reviewText = @ReviewText WHERE Id = @Id";
-
-    _connection.Execute(sql, new
     {
-        Rating = review.Rating,
-        ReviewText = review.ReviewText,
-        Id = review.Id
-    });
-}
+        string sql = $"UPDATE {Table} SET rating = @Rating, reviewText = @ReviewText WHERE Id = @Id";
+        _connection.Execute(sql, new { Rating = review.Rating, ReviewText = review.ReviewText, Id = review.Id });
+    }
+
+    public void DeleteReview(int id)
+    {
+        string sql = $"DELETE FROM {Table} WHERE Id = @Id";
+        _connection.Execute(sql, new { Id = id });
+    }
 }

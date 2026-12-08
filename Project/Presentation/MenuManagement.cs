@@ -202,9 +202,9 @@ public class MenuManagement
 
             bool success = logic.RemoveFoodFromMenu(menuId, foodId);
 
-            if (success)
+            if (success) 
                 Style.Success("Item removed from menu.");
-            else
+            else 
                 Style.Error("Could not remove item.");
 
             Console.ReadKey(true);
