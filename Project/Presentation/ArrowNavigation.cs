@@ -61,7 +61,7 @@ public static class ArrowNavigation
     //     return 0;
     // }
 
-    public static (int, int) PrintJaggedMenu(string[][] menu, Action? header = null)
+    public static (int, int) PrintJaggedMenu(string[][] menu, Action? header = null, bool showPressEnter = true)
     {
         int choice = 0;
         int index = 1;
@@ -69,7 +69,7 @@ public static class ArrowNavigation
 
         while (true)
         {
-            Console.Clear();
+            Console.Write("\u001b[2J\u001b[3J\u001b[H");
             header?.Invoke();
             
             for (int i = 0; i < menu.Length; i++)
@@ -82,7 +82,11 @@ public static class ArrowNavigation
                 if (choice == i)
                 {
                     if (drop == false)
-                        Style.Normal($"> {Style.Groen}{menu[i][0]}{Style.Reset} {Style.Rood}(Press Enter){Style.Reset}");
+                    {
+                        string pressEnter = showPressEnter ? $" {Style.Rood}(Press Enter){Style.Reset}" : "";
+
+                        Style.Normal($"> {Style.Groen}{menu[i][0]}{Style.Reset}{pressEnter}");
+                    }
                     else
                     {
                         Style.Normal($"{menu[i][0]}");

@@ -67,7 +67,7 @@ public class AddReview
                     if (!_logic.ValidateReviewText(ReviewText))
                         Style.Error("Invalid review text!");
                     
-                    Style.Success("Succesfully added review!");
+                    Console.Write("Review succesfully added review!");
                     Style.WaitingAnimation();
                     break;
                 case 2:
