@@ -40,8 +40,7 @@ public class CustomerMenu
                     break;
 
                 case 3:
-                    ShowReservation showReservations = new();
-                    showReservations.ShowReservations();
+                    ManageReservaions.ShowReservations();
                     break;
 
                 case 4:

@@ -44,8 +44,7 @@ public class AdminMenu
                     break;
 
                 case 3:
-                    ShowReservation showReservations = new();
-                    showReservations.ShowReservations(true);
+                    ManageReservaions.ShowReservations(true);
                     break;
 
                 case 4:
