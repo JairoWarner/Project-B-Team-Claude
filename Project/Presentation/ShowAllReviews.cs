@@ -12,6 +12,7 @@ public class ShowAllReviews
     
     public static void PrintAllReviews()
     {
+        Console.Clear();
         double rating = _logic.CalculateAverageRating();
         
         Console.WriteLine($"Restaurant rating:\n{StarCalc(rating)} {rating}/5\n");
@@ -28,6 +29,8 @@ public class ShowAllReviews
         
         Style.Normal($"Press {Style.Groen}Enter{Style.Reset} when done");
         Console.ReadLine();
+
+        RestaurantReviews.ReviewStart();
     }
     
     public static string StarCalc(double rating)

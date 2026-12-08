@@ -20,6 +20,8 @@ public class ManageReviews
     
     public static void ShowMyReviews()
     {
+        Reviews = _logic.GetMyReviews();
+        
         List<string[]> list = new();
 
         foreach (ReviewModel review in Reviews)
@@ -27,55 +29,66 @@ public class ManageReviews
             string name = _logic.GetNameById(review.AccountId);
             list.Add(new string[] 
             { 
-                $"{name} On: {review.CreatedAt}\n" + $"\nRating: {ShowAllReviews.StarCalc(review.Rating)} {review.Rating}/5\n" + $"\n{review.ReviewText}" + $"\n{Style.LightGrey}──────────────────────────────────────\n", 
+                $"{name} On: {review.CreatedAt}\n" + $"\nRating: {ShowAllReviews.StarCalc(review.Rating)} {review.Rating}/5\n" + $"\n{review.ReviewText}" + $"{Style.LightGrey}\n──────────────────────────────────────\n", 
                 "Delete", 
                 "Edit", 
-                "Go Back" 
+                "Go Back\n" 
             });
         }
+
+        list.Add(new string[] { "Go back" });
         
         string[][] menu = list.ToArray();
-        (int, int) choice = ArrowNavigation.PrintJaggedMenu(menu);
-        
-        EditRating();
-        EditText();
-        
-        _logic.EditReview(Reviews[choice - 1].Id, Rating, ReviewText);
+        (int, int) choice = ArrowNavigation.PrintJaggedMenu(menu, showPressEnter: false);
+
+        if (choice.Item1 == menu.Length)
+        {
+            RestaurantReviews.ReviewStart();
+            return;
+        }
+
+        switch (choice.Item2)
+        {
+            case 1:
+                DeleteMyReview(choice.Item1);
+                break;
+
+            case 2:
+                EditRating();
+                EditText();
+                _logic.EditReview(Reviews[choice.Item1 - 1].Id, Rating, ReviewText);
+                ShowMyReviews();
+                break;
+
+            case 3:
+                ShowMyReviews();
+                break;
+        }
     }
     
-    public static void DeleteMyReview()
+    public static void DeleteMyReview(int choice)
     {
-        List<string> reviewList = new();
-
-        foreach (ReviewModel review in Reviews)
-        {
-            string name = _logic.GetNameById(review.AccountId);
-            reviewList.Add($"{name} On: {review.CreatedAt}\n" + $"\nRating: {ShowAllReviews.StarCalc(review.Rating)} {review.Rating}/5\n" + $"\n{review.ReviewText}" + $"\n{Style.LightGrey}──────────────────────────────────────\n");
-        }
-        
-        int choice = ArrowNavigation.PrintMenu(reviewList.ToArray(), () =>
-        {
-            Style.Normal("Wich review do you want to delete?");
-        }, true);
-
-        Reviews.RemoveAt(choice - 1);
-        _logic.DeleteReview(Reviews[choice - 1].Id);
-        
-        string[] yesNoMenu = new[] { $"Yes {Style.Wit}-{Style.Reset}", "No" };
+        string[] yesNoMenu = new[] { $"Yes {Style.Wit}-{Style.Reset} ", "No" };
         
         int choice2 = ArrowNavigation.SidewaysArrowNavigation(yesNoMenu, () =>
         {
             Style.Normal("Are you sure you want to delete this review?");
         }, true);
         
-        if  (choice2 == 2)
-            DeleteMyReview();
+        if (choice2 == 2)
+        {
+            ShowMyReviews();
+            return;
+        }
+        
+        _logic.DeleteReview(Reviews[choice - 1].Id);
+        Reviews.RemoveAt(choice - 1);
         
         Console.Clear();
         Console.Write("Deleting review");
         Style.WaitingAnimation();
         
-        DeleteMyReview();
+        ShowMyReviews();
     }
 
     public static void EditRating()
@@ -124,7 +137,7 @@ public class ManageReviews
             if (!_logic.ValidateReviewText(ReviewText))
                 Style.Error("Invalid review text!");
 
-            Style.Success("Succesfully added review!");
+            Console.Write("Editing review");
             Style.WaitingAnimation();
 
             break;
