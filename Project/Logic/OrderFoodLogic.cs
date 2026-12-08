@@ -20,6 +20,30 @@ public class OrderLogic
         return true;
     }
 
+    public void AddOne(FoodModel food)
+    {
+        _order.Items.Add(food);
+    }
+
+    public void RemoveOne(FoodModel food)
+    {
+        FoodModel? item = _order.Items.FirstOrDefault(
+            item => item.ID == food.ID
+        );
+
+        if (item != null)
+        {
+            _order.Items.Remove(item);
+        }
+    }
+
+    public void RemoveItem(FoodModel food)
+    {
+        _order.Items.RemoveAll(
+            item => item.ID == food.ID
+        );
+    }
+
     public static int CalculateAge(string dateOfBirth)
     {
         DateTime birthdate = DateTime.ParseExact(
