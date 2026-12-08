@@ -110,14 +110,22 @@ public class OrderFood
     {
         List<FoodModel> foods = _foodLogic.GetMenu((int)menu.ID);
 
-        T[] menuItems = foods.Cast<T>().ToArray();
+        List<string> menuItems = new();
+
+        foreach (FoodModel food in foods)
+        {
+            menuItems.Add(
+                $"{food.ID}. {food.FoodName} | {food.Category} | " +
+                $"{food.Description} | {Style.Goud}€{food.Price:0.00}{Style.Reset}"
+            );
+        }
 
         while (true)
         {
             Style.Setup();
-            ShowMenu(menu, foods);
+            Style.Title(menu.Name);
 
-            int choice = ArrowNavigation.PrintMenu(menuItems, null, true);
+            int choice = ArrowNavigation.PrintMenu(menuItems.ToArray(), null, true);
 
             if (choice == foods.Count + 1)
                 return;
@@ -223,30 +231,33 @@ public class OrderFood
         }
     }
 
-    private void ShowMenu(MenuModel menu, List<FoodModel> foods)
+
+private void ShowMenu(MenuModel menu, List<FoodModel> foods)
+{
+    Style.Title(menu.Name);
+
+    string lastCategory = "";
+
+    foreach (FoodModel food in foods)
     {
-        Style.Title(menu.Name);
-
-        string lastCategory = "";
-
-        foreach (FoodModel food in foods)
+        if (food.Category != lastCategory)
         {
-            if (food.Category != lastCategory)
-            {
-                Style.Title($"-- {food.Category}");
-                lastCategory = food.Category;
-            }
-
-            string alcoholic = food.IsAlcoholic == 1
-                ? $" {Style.Rood}(Alcoholic){Style.Reset}"
-                : "";
-
-            Style.Normal(
-                $"{food.ID}    {food.FoodName}{alcoholic} - " +
-                $"{Style.Goud}€{food.Price:0.00}{Style.Reset}\n      {food.Description}"
-            );
+            Style.Title($"-- {food.Category}");
+            lastCategory = food.Category;
         }
+
+        string alcoholic = food.IsAlcoholic == 1
+            ? $" {Style.Rood}(Alcoholic){Style.Reset}"
+            : "";
+
+        Style.Normal(
+            $"{food.ID}. {food.FoodName}{alcoholic} - " +
+            $"{food.Description} - " +
+            $"{Style.Goud}€{food.Price:0.00}{Style.Reset}"
+        );
     }
+}
+
 
     private void ShowInformation(FoodModel food)
     {
