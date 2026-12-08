@@ -53,7 +53,7 @@ public class AddReview
     
     public static void WriteText()
     {
-        string[] cancel = ["Submit ", "Cancel"];
+        string[] cancel = [$"Submit {Style.Wit}-{Style.Reset}", "Cancel"];
 
         while (true)
         {
