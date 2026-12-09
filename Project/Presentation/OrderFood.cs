@@ -19,9 +19,36 @@ public class OrderFood
         if (_orderLogic.IsEmpty)
             return null;
 
-        ShowSummary();
+        while (true)
+        {
+            int choice = ShowSummary();
 
-        return _orderLogic.Save();
+            if (choice == 1)
+            {
+                return _orderLogic.Save();
+            }
+
+            if (choice == 2)
+            {
+                EditOrder();
+
+                if (_orderLogic.IsEmpty)
+                {
+                    ChooseItems(age);
+
+                    if (_orderLogic.IsEmpty)
+                        return null;
+                }
+            }
+
+            if (choice == 3)
+            {
+                ChooseItems(age);
+
+                if (_orderLogic.IsEmpty)
+                    return null;
+            }
+        }
     }
 
     public bool AskPreOrder()
@@ -55,19 +82,15 @@ public class OrderFood
             Style.Title("Which menu do you want to order from?");
 
             List<string> menu = new();
-            
+
             for (int i = 0; i < menus.Count; i++)
             {
                 menu.Add($"{i + 1}: {menus[i].Name}");
             }
 
             menu.Add($"{menus.Count + 1}: Finish order");
-            menu.Add("5: Back to reservation");
 
             int choice = ArrowNavigation.PrintMenu(menu.ToArray());
-
-            if (choice == 5)
-                return;
 
             if (choice < 1 || choice > menus.Count + 1)
             {
@@ -86,15 +109,23 @@ public class OrderFood
     private void OrderFromMenu<T>(MenuModel menu, int age)
     {
         List<FoodModel> foods = _foodLogic.GetMenu((int)menu.ID);
-        
-        T[] menuItems = foods.Cast<T>().ToArray();
+
+        List<string> menuItems = new();
+
+        foreach (FoodModel food in foods)
+        {
+            menuItems.Add(
+                $"{food.ID}. {food.FoodName} | {food.Category} | " +
+                $"{food.Description} | {Style.Goud}€{food.Price:0.00}{Style.Reset}"
+            );
+        }
 
         while (true)
         {
             Style.Setup();
-            ShowMenu(menu, foods);
+            Style.Title(menu.Name);
 
-            int choice = ArrowNavigation.PrintMenu(menuItems, null, true);
+            int choice = ArrowNavigation.PrintMenu(menuItems.ToArray(), null, true);
 
             if (choice == foods.Count + 1)
                 return;
@@ -200,27 +231,33 @@ public class OrderFood
         }
     }
 
-    private void ShowMenu(MenuModel menu, List<FoodModel> foods)
+
+private void ShowMenu(MenuModel menu, List<FoodModel> foods)
+{
+    Style.Title(menu.Name);
+
+    string lastCategory = "";
+
+    foreach (FoodModel food in foods)
     {
-        Style.Title(menu.Name);
-
-        string lastCategory = "";
-
-        foreach (FoodModel food in foods)
+        if (food.Category != lastCategory)
         {
-            if (food.Category != lastCategory)
-            {
-                Style.Title($"-- {food.Category}");
-                lastCategory = food.Category;
-            }
-
-            string alcoholic = food.IsAlcoholic == 1
-                ? $" {Style.Rood}(Alcoholic){Style.Reset}"
-                : "";
-
-            Style.Normal($"{food.ID}    {food.FoodName}{alcoholic} - {Style.Goud}€{food.Price:0.00}{Style.Reset}\n      {food.Description}");
+            Style.Title($"-- {food.Category}");
+            lastCategory = food.Category;
         }
+
+        string alcoholic = food.IsAlcoholic == 1
+            ? $" {Style.Rood}(Alcoholic){Style.Reset}"
+            : "";
+
+        Style.Normal(
+            $"{food.ID}. {food.FoodName}{alcoholic} - " +
+            $"{food.Description} - " +
+            $"{Style.Goud}€{food.Price:0.00}{Style.Reset}"
+        );
     }
+}
+
 
     private void ShowInformation(FoodModel food)
     {
@@ -232,25 +269,124 @@ public class OrderFood
         Style.Normal($"Price: €{food.Price:0.00}");
     }
 
-    private void ShowSummary()
+    private int ShowSummary()
     {
-        Style.Setup();
-        Style.Title("Order summary");
+        string[] options =
+        [
+            "Confirm order",
+            "Edit order",
+            "Back"
+        ];
 
-        foreach (OrderLine line in _orderLogic.GetLines())
+        return ArrowNavigation.PrintMenu(options, () =>
         {
-            Style.Normal(
-                $"{line.Quantity} x {line.Food.FoodName} - " +
-                $"{Style.Goud}€{line.Food.Price:0.00}{Style.Reset} each = " +
-                $"{Style.Goud}€{line.LineTotal:0.00}{Style.Reset}"
+            Style.Setup();
+            Style.Title("Order summary");
+
+            Console.WriteLine();
+
+            foreach (OrderLine line in _orderLogic.GetLines())
+            {
+                Style.Normal(
+                    $"{line.Quantity} x {line.Food.FoodName} - " +
+                    $"{Style.Goud}€{line.Food.Price:0.00}{Style.Reset} each = " +
+                    $"{Style.Goud}€{line.LineTotal:0.00}{Style.Reset}"
+                );
+
+                Console.WriteLine();
+            }
+
+            Console.WriteLine("----------------------------------------");
+
+            Style.Title(
+                $"Total: {Style.Goud}€{_orderLogic.CalculateTotalPrice():0.00}{Style.Reset}"
             );
+
+            Console.WriteLine();
+        }, false);
+    }
+
+    private void EditOrder()
+    {
+        while (true)
+        {
+            List<OrderLine> lines = _orderLogic.GetLines();
+
+            if (lines.Count == 0)
+                return;
+
+            string[] menuItems = lines.Select(line =>
+                $"{line.Quantity}x {line.Food.FoodName} | " +
+                $"{Style.Goud}€{line.LineTotal:0.00}{Style.Reset}"
+            ).Append("Back to order summary").ToArray();
+
+            int choice = ArrowNavigation.PrintMenu(
+                menuItems,
+                () =>
+                {
+                    Style.Setup();
+                    Style.Title("EDIT ORDER");
+                    Style.Normal("Select a dish to change its quantity.");
+                    Console.WriteLine();
+                },
+                false
+            );
+
+            if (choice == lines.Count + 1)
+                return;
+
+            if (choice < 1 || choice > lines.Count)
+                continue;
+
+            EditOrderItem(lines[choice - 1]);
         }
+    }
 
-        Style.Title(
-            $"Total: {Style.Goud}€{_orderLogic.CalculateTotalPrice():0.00}{Style.Reset}"
-        );
+    private void EditOrderItem(OrderLine line)
+    {
+        string[] options =
+        [
+            "+ Add one",
+            "- Remove one",
+            "Remove item",
+            "Back"
+        ];
 
-        Pause();
+        while (true)
+        {
+            int choice = ArrowNavigation.PrintMenu(options, () =>
+            {
+                Style.Setup();
+                Style.Title(line.Food.FoodName);
+
+                Style.Normal($"Current quantity: {line.Quantity}");
+                Style.Normal($"Price per item: €{line.Food.Price:0.00}");
+                Style.Normal($"Subtotal: €{line.LineTotal:0.00}");
+
+                Console.WriteLine();
+            });
+
+            if (choice == 1)
+            {
+                _orderLogic.AddOne(line.Food);
+                return;
+            }
+
+            if (choice == 2)
+            {
+                _orderLogic.RemoveOne(line.Food);
+                return;
+            }
+
+            if (choice == 3)
+            {
+                _orderLogic.RemoveItem(line.Food);
+                return;
+            }
+
+            if (choice == 4)
+                return;
+        }
     }
 
     private static void Pause()

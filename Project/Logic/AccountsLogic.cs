@@ -107,17 +107,12 @@ public class AccountsLogic
 
     public static bool ValidateFirstName(string FirstName)
     {
-        return !string.IsNullOrEmpty(FirstName)
-               && FirstName.Length >= 2
-               && FirstName.Length <= 16;
+        return !string.IsNullOrEmpty(FirstName) && FirstName.Length >= 2 && FirstName.Length <= 16;
     }
 
     public static bool ValidateLastName(string LastName)
     {
-        return !string.IsNullOrEmpty(LastName)
-               && LastName.Length >= 2
-               && LastName.Length <= 16
-               && LastName.All(char.IsLetter);
+        return !string.IsNullOrEmpty(LastName) && LastName.Length >= 2 && LastName.Length <= 16;
     }
 
     public static bool ValidateDateofBirth(string DateofBirth)

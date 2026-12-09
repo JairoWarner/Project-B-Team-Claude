@@ -13,9 +13,8 @@ public static class RestaurantReviews
         [
             "1: Leave a review",
             "2: Show all reviews",
-            "3: Edit a review",
-            "4: Delete a review",
-            "5: Go back"
+            "3: Manage reviews",
+            "4: Go back"
         ];
 
         int choice = ArrowNavigation.PrintMenu(ReviewPage);
@@ -29,12 +28,9 @@ public static class RestaurantReviews
                 ShowAllReviews.PrintAllReviews();
                 break;
             case 3:
-                EditReview.ShowMyReviews();
+                ManageReviews.Start();
                 break;
             case 4:
-                DeleteReview.DeleteMyReview();
-                break;
-            case 5:
                 CustomerMenu.Start();
                 break;
         }

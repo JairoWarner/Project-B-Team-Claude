@@ -3,7 +3,7 @@ using Project.Logic;
 
 namespace Project.Presentation;
 
-public class EditReview
+public class ManageReviews
 {
     private static string FullStar = "\u2605";
     private static string HalfStar = "\u2BE8";
@@ -13,23 +13,82 @@ public class EditReview
     public static RestaurantReviewsLogic _logic = new RestaurantReviewsLogic();
     public static List<ReviewModel> Reviews = _logic.GetMyReviews();
 
+    public static void Start()
+    {
+        ShowMyReviews();
+    }
+    
     public static void ShowMyReviews()
     {
-        List<string> list = new();
+        Reviews = _logic.GetMyReviews();
+        
+        List<string[]> list = new();
 
         foreach (ReviewModel review in Reviews)
         {
             string name = _logic.GetNameById(review.AccountId);
-            list.Add($"{name} On: {review.CreatedAt}\n" + $"\nRating: {ShowAllReviews.StarCalc(review.Rating)} {review.Rating}/5\n" + $"\n{review.ReviewText}" + $"\n{Style.LightGrey}──────────────────────────────────────\n");
+            list.Add(new string[] 
+            { 
+                $"{name} On: {review.CreatedAt}\n" + $"\nRating: {ShowAllReviews.StarCalc(review.Rating)} {review.Rating}/5\n" + $"\n{review.ReviewText}" + $"{Style.LightGrey}\n──────────────────────────────────────\n", 
+                "Delete", 
+                "Edit", 
+                "Go Back\n" 
+            });
+        }
+
+        list.Add(new string[] { "Go back" });
+        
+        string[][] menu = list.ToArray();
+        (int, int) choice = ArrowNavigation.PrintJaggedMenu(menu, showPressEnter: false);
+
+        if (choice.Item1 == menu.Length)
+        {
+            RestaurantReviews.ReviewStart();
+            return;
+        }
+
+        switch (choice.Item2)
+        {
+            case 1:
+                DeleteMyReview(choice.Item1);
+                break;
+
+            case 2:
+                EditRating();
+                EditText();
+                _logic.EditReview(Reviews[choice.Item1 - 1].Id, Rating, ReviewText);
+                ShowMyReviews();
+                break;
+
+            case 3:
+                ShowMyReviews();
+                break;
+        }
+    }
+    
+    public static void DeleteMyReview(int choice)
+    {
+        string[] yesNoMenu = new[] { $"Yes {Style.Wit}-{Style.Reset} ", "No" };
+        
+        int choice2 = ArrowNavigation.SidewaysArrowNavigation(yesNoMenu, () =>
+        {
+            Style.Normal("Are you sure you want to delete this review?");
+        }, true);
+        
+        if (choice2 == 2)
+        {
+            ShowMyReviews();
+            return;
         }
         
-        int choice = ArrowNavigation.PrintMenu(list.ToArray(), () =>
-        { });
+        _logic.DeleteReview(Reviews[choice - 1].Id);
+        Reviews.RemoveAt(choice - 1);
         
-        EditRating();
-        EditText();
+        Console.Clear();
+        Console.Write("Deleting review");
+        Style.WaitingAnimation();
         
-        _logic.EditReview(Reviews[choice - 1].Id, Rating, ReviewText);
+        ShowMyReviews();
     }
 
     public static void EditRating()
@@ -78,7 +137,7 @@ public class EditReview
             if (!_logic.ValidateReviewText(ReviewText))
                 Style.Error("Invalid review text!");
 
-            Style.Success("Succesfully added review!");
+            Console.Write("Editing review");
             Style.WaitingAnimation();
 
             break;

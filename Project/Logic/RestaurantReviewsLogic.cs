@@ -85,4 +85,9 @@ public class RestaurantReviewsLogic
 
         _reviewAccess.EditReviewById(review);
     }
+
+    public void DeleteReview(int id)
+    {
+        _reviewAccess.DeleteReview(id);
+    }
 }

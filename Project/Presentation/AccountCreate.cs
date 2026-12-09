@@ -169,7 +169,6 @@ public static class AccountCreate
         Style.Error("First name is Required");
         Style.Error("Minimum length of First name is 2 caracters");
         Style.Error("Maximum length of First name is 16 caracters");
-        Style.Error("username should only contain letters");
         Style.Title("Please enter your First Name");
     }
 
@@ -180,7 +179,6 @@ public static class AccountCreate
         Style.Error("Last name is Required");
         Style.Error("Minimum length of Last name is 2 caracters");
         Style.Error("Maximum length of Last name is 16 caracters");
-        Style.Error("username should only contain letters");
         Style.Title("Please enter your Last Name");
     }
 
