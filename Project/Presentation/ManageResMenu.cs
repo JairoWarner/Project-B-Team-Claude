@@ -22,7 +22,8 @@ public class ManageResMenu
                     break;
 
                 case 4:
-                    return;
+                    AdminMenu.Start();
+                    break;
             }
         }
     }
