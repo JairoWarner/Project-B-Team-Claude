@@ -22,9 +22,6 @@ public class ManageReservaions
         int pageSize = 5;
 
         int totalPages = Math.Max(1, (int)Math.Ceiling((double)displayedReservations.Count / pageSize));
-
-        if (displayedReservations.Count == 0)
-            Console.WriteLine("No reservations found.");
         
         (int, int) resChoice = (0, 0);
 
@@ -52,6 +49,8 @@ public class ManageReservaions
 
             menuList.Add(new string[] { $"\n{Style.LightGrey}Next Page -->" });
             menuList.Add(new string[] { $"{Style.LightGrey}Previous Page <--" });
+            if (admin)
+                menuList.Add(new string[] { "Search reservations" });
             menuList.Add(new string[] { $"\n{Style.ErrorRood}Go back" });
             
             string[][] menu = menuList.ToArray();
@@ -60,6 +59,8 @@ public class ManageReservaions
             {
                 Style.Normal("Reservations");
                 Style.Normal($"Page {currentPage + 1} of {totalPages}\n");
+                if (displayedReservations.Count == 0)
+                    Style.Error("No reservations found.");
             });
 
             if (resChoice.Item1 == menu.Length)
@@ -67,7 +68,56 @@ public class ManageReservaions
                 return;
             }
 
-            if (resChoice.Item1 == menu.Length - 1)
+            int previousPageChoice = menu.Length - (admin ? 2 : 1);
+            int nextPageChoice = previousPageChoice - 1;
+
+            if (admin && resChoice.Item1 == menu.Length - 1)
+            {
+                Console.Write("User ID (leave blank to skip): ");
+                string userIdInput = Console.ReadLine() ?? "";
+                long? userId = null;
+                if (!string.IsNullOrWhiteSpace(userIdInput))
+                {
+                    if (!long.TryParse(userIdInput, out long parsedUserId))
+                    {
+                        Console.WriteLine("Invalid user ID.");
+                        Console.ReadLine();
+                        continue;
+                    }
+
+                    userId = parsedUserId;
+                }
+
+                Console.Write("Date (dd-MM-yyyy, leave blank to skip): ");
+                string dateInput = Console.ReadLine() ?? "";
+                DateTime? reservationDate = null;
+                if (!string.IsNullOrWhiteSpace(dateInput))
+                {
+                    if (!DateTime.TryParseExact(
+                            dateInput,
+                            "dd-MM-yyyy",
+                            System.Globalization.CultureInfo.InvariantCulture,
+                            System.Globalization.DateTimeStyles.None,
+                            out DateTime parsedDate))
+                    {
+                        Console.WriteLine("Invalid date. Enter the date in dd-MM-yyyy format.");
+                        Console.ReadLine();
+                        continue;
+                    }
+
+                    reservationDate = parsedDate.Date;
+                }
+
+                displayedReservations = reservations
+                    .Where(r => (!userId.HasValue || r.UserID == userId.Value)
+                                && (!reservationDate.HasValue || r.ReservationDate.Date == reservationDate.Value))
+                    .ToList();
+                currentPage = 0;
+                totalPages = Math.Max(1, (int)Math.Ceiling((double)displayedReservations.Count / pageSize));
+                continue;
+            }
+
+            if (resChoice.Item1 == previousPageChoice)
             {
                 if (currentPage > 0)
                     currentPage--;
@@ -75,7 +125,7 @@ public class ManageReservaions
                 continue;
             }
 
-            if (resChoice.Item1 == menu.Length - 2)
+            if (resChoice.Item1 == nextPageChoice)
             {
                 if (currentPage < totalPages - 1)
                     currentPage++;
