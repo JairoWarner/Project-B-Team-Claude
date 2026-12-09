@@ -226,7 +226,14 @@ public class AddReservation
 
     public List<int>? AskTable(DateTime reservationDate, int numberOfPeople, int? excludedReservationId = null)
     {
-        List<RestaurantTableModel> availableTables = _tableLogic.GetAvailableTables(reservationDate, numberOfPeople, excludedReservationId);
+        List<RestaurantTableModel> availableTables = _tableLogic.GetFittingTables(reservationDate, numberOfPeople, excludedReservationId);
+
+        List<int> availableIds = new();
+        foreach (var table in availableTables)
+        {
+            availableIds.Add(table.TableId);
+        }
+
         List<int> freeBarSeats = _tableLogic.FindBarSeats(reservationDate, numberOfPeople, excludedReservationId);
         
         if (availableTables.Count == 0 && freeBarSeats.Count == 0)
@@ -245,7 +252,7 @@ public class AddReservation
                 Style.Setup();
                 Style.Title("Select a table");
 
-                RestaurantMap.DrawMap(reservationDate, navId: navId);
+                RestaurantMap.DrawMap(reservationDate, navId: navId, availableIds: availableIds);
 
                 Style.Normal("Use the arrow keys to navigate.");
                 Style.Normal("Press Enter to select.");
