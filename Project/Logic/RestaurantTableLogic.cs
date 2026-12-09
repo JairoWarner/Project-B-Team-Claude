@@ -38,8 +38,24 @@ public class RestaurantTableLogic
             {
                 return group;
             }
-            
+
         }
         return [];
+    }
+
+    public List<RestaurantTableModel> GetFittingTables(DateTime moment, int numberOfPeople, int? excludedReservationId = null)
+    {
+        List<RestaurantTableModel> available = GetAvailableTables(moment, numberOfPeople, excludedReservationId);
+        List<RestaurantTableModel> fitting = new();
+
+        foreach (RestaurantTableModel table in available)
+        {
+            if (table.Seats == numberOfPeople || (table.Seats-1) == numberOfPeople)
+            {
+                fitting.Add(table);
+            }
+        }
+
+        return fitting;
     }
 }
