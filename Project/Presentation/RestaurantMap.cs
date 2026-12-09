@@ -51,11 +51,11 @@ public static class RestaurantMap
         {
             color = Style.Groen;
         }
-        
+
         return color;
     }
 
-    public static void DrawMap(DateTime moment, List<int>? selectedIds = null, bool admin = false, int? navId = null)
+    public static void DrawMap(DateTime moment, List<int>? selectedIds = null, bool admin = false, int? navId = null, List<int>? availableIds = null)
     {
         List<int> reservedIds = _reservationLogic.GetReservedTableIds(moment);
         List<int> userIds = _reservationLogic.GetUserTable(moment, (int)AccountsLogic.CurrentAccount!.Id);
@@ -67,6 +67,18 @@ public static class RestaurantMap
                 userIds.Add(id);
             }
         }
+
+        if (availableIds != null)
+        {
+            for (int id = 1; id <= 15; id++)
+            {
+                if (!availableIds.Contains(id))
+                {
+                    reservedIds.Add(id);
+                }
+            }
+        }
+
 
         Console.WriteLine("+--------------------------------------------------+");
         Console.WriteLine("|                      KITCHEN                     |");
@@ -151,7 +163,7 @@ public static class RestaurantMap
         Console.WriteLine();
         Console.WriteLine("Legend:");
         Console.WriteLine($"{Style.Groen}[  ]{Style.Reset} Free          Tables 1-8:   2 seats");
-        Console.WriteLine($"{Style.Rood}[  ]{Style.Reset} Reserved      Tables 9-13:  4 seats");
+        Console.WriteLine($"{Style.Rood}[  ]{Style.Reset} Unavailable   Tables 9-13:  4 seats");
         if (admin)
         {
             Console.WriteLine("                   Tables 14-15: 6 seats");
