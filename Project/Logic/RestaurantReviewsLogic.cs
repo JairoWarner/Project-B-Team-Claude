@@ -1,8 +1,4 @@
-﻿using System.Security.Cryptography;
-using Project.DataAccess;
-using Project.DataModels;
-
-namespace Project.Logic;
+﻿namespace Project.Logic;
 
 public class RestaurantReviewsLogic
 {

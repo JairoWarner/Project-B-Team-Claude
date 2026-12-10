@@ -20,4 +20,11 @@
         <None Update="Music\*.mp3" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
+    <ItemGroup>
+        <Using Include="Project.DataModels" />
+        <Using Include="Project.DataAccess" />
+        <Using Include="Project.Logic" />
+        <Using Include="Project.Presentation" />
+    </ItemGroup>
+
 </Project>

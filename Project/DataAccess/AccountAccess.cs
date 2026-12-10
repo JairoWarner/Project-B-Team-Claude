@@ -9,17 +9,7 @@ public class AccountAccess
     
     public AccountAccess()
     {
-        string dbPath = Path.GetFullPath(
-            Path.Combine(
-                AppContext.BaseDirectory,
-                "..",
-                "..",
-                "..",
-                "DataSources",
-                "project.db"
-            )
-        );
-        _connection = new SqliteConnection($"Data Source={dbPath}");
+        _connection = new SqliteConnection("Data Source=DataSources/project.db");
     }
 
     private string Table = "Account";

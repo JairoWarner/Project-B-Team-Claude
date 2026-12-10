@@ -1,6 +1,3 @@
-using System.Runtime.ConstrainedExecution;
-using Project.Presentation;
-
 public class FoodMenu
 {
     public void ChooseMenu()

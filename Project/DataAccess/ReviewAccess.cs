@@ -1,6 +1,5 @@
 ﻿using Dapper;
 using Microsoft.Data.Sqlite;
-using Project.DataModels;
 
 namespace Project.DataAccess;
 

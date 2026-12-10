@@ -1,10 +1,4 @@
-using System;
-using System.Linq;
 using System.Globalization;
-//This class is not static so later on we can use inheritance and interfaces
-using System.ComponentModel;
-using System.Text;
-using Project.DataModels;
 using System.Security.Cryptography;
 
 public class AccountsLogic

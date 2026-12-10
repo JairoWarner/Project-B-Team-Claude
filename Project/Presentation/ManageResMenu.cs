@@ -1,5 +1,3 @@
-using Project.Presentation;
-
 public class ManageResMenu
 {
     public void ManageRes()

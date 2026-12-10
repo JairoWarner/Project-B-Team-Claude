@@ -1,6 +1,4 @@
-﻿using Project.Logic;
-
-namespace Project.Presentation;
+﻿namespace Project.Presentation;
 
 public class AddReview
 {

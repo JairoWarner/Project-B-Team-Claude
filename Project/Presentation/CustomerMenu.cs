@@ -1,6 +1,3 @@
-using System.Runtime.InteropServices;
-using Project.Presentation;
-
 public class CustomerMenu
 {
     public static void Start()
