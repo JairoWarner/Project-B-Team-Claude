@@ -10,7 +10,7 @@ static class UserLogin
         [
             "1: Login",
             "2: Register",
-            "3: Go Back"
+            $"{Style.ErrorRood}3: Go Back"
         ];
 
         while (true)
@@ -19,15 +19,6 @@ static class UserLogin
 
             int choice = ArrowNavigation.PrintMenu(Menu, () =>
             {
-                //Console.WriteLine($"""
-                //                   {Style.Goud}
-                //                   __        __   _                            _   _               _
-                //                   \ \      / /__| | ___ ___  _ __ ___   ___  | | | |___  ___ _ __| |
-                //                    \ \ /\ / / _ \ |/ __/ _ \| '_ ` _ \ / _ \ | | | / __|/ _ \ '__| |
-                //                     \ V  V /  __/ | (_| (_) | | | | | |  __/ | |_| \__ \  __/ |  |_|
-                //                      \_/\_/ \___|_|\___\___/|_| |_| |_|\___|  \___/|___/\___|_|  (_)
-                //                   {Style.Reset}
-                //                   """);
                 Style.Logo();
                 Style.Title(    "-------- WELCOME USER --------");
                 Style.Normal(   "   log in or create account   \n");

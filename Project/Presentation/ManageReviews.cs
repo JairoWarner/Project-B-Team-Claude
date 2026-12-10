@@ -32,11 +32,11 @@ public class ManageReviews
                 $"{name} On: {review.CreatedAt}\n" + $"\nRating: {ShowAllReviews.StarCalc(review.Rating)} {review.Rating}/5\n" + $"\n{review.ReviewText}" + $"{Style.LightGrey}\n──────────────────────────────────────\n", 
                 "Delete", 
                 "Edit", 
-                "Go Back\n" 
+                $"{Style.ErrorRood}Go Back\n" 
             });
         }
 
-        list.Add(new string[] { "Go back" });
+        list.Add(new string[] { $"{Style.ErrorRood}Go back" });
         
         string[][] menu = list.ToArray();
         (int, int) choice = ArrowNavigation.PrintJaggedMenu(menu, showPressEnter: false);

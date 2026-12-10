@@ -14,7 +14,7 @@ public static class RestaurantReviews
             "1: Leave a review",
             "2: Show all reviews",
             "3: Manage reviews",
-            "4: Go back"
+            $"{Style.ErrorRood}4: Go back"
         ];
 
         int choice = ArrowNavigation.PrintMenu(ReviewPage);

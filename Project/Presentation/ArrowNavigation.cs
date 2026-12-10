@@ -22,7 +22,7 @@ public static class ArrowNavigation
                 if (choice > count - 1)
                     choice = 0;
                 
-                string text = i == menu.Length ? "Go back" : $"{menu[i]}";
+                string text = i == menu.Length ? $"{Style.ErrorRood}Go back" : $"{menu[i]}";
                 
                 if (choice != i)
                     Style.Normal(text);

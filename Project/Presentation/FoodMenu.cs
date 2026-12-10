@@ -17,7 +17,7 @@ public class FoodMenu
             MenuList.Add(i.Name.ToString());
         }
 
-        MenuList.Add("Go back..");
+        MenuList.Add($"{Style.ErrorRood}Go back..");
         string[] Menu = MenuList.ToArray();
 
         while (true)

@@ -27,7 +27,7 @@ public static class RestaurantMap
             }
         }
 
-        Console.WriteLine("\nPress any key to go back...");
+        Console.WriteLine($"\nPress any key to {Style.ErrorRood}go back...");
         Console.ReadKey();
     }
 
@@ -45,7 +45,7 @@ public static class RestaurantMap
         }
         else if (reservedIds.Contains(tableId))
         {
-            color = Style.Rood;
+            color = Style.ErrorRood;
         }
         else
         {
@@ -163,7 +163,7 @@ public static class RestaurantMap
         Console.WriteLine();
         Console.WriteLine("Legend:");
         Console.WriteLine($"{Style.Groen}[  ]{Style.Reset} Free          Tables 1-8:   2 seats");
-        Console.WriteLine($"{Style.Rood}[  ]{Style.Reset} Unavailable   Tables 9-13:  4 seats");
+        Console.WriteLine($"{Style.ErrorRood}[  ]{Style.Reset} Unavailable   Tables 9-13:  4 seats");
         if (admin)
         {
             Console.WriteLine("                   Tables 14-15: 6 seats");

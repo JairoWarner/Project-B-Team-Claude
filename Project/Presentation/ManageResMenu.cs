@@ -4,7 +4,7 @@ public class ManageResMenu
 {
     public void ManageRes()
     {
-        string[] menu = { "Manage Reservations", "Add Reservation", "Go back" };
+        string[] menu = { "Manage Reservations", "Add Reservation", $"{Style.ErrorRood}Go back" };
 
         while (true)
         {
@@ -22,8 +22,7 @@ public class ManageResMenu
                     break;
 
                 case 3:
-                    AdminMenu.Start();
-                    break;
+                    return;
             }
         }
     }

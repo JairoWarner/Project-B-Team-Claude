@@ -256,7 +256,7 @@ public class AddReservation
 
                 Style.Normal("Use the arrow keys to navigate.");
                 Style.Normal("Press Enter to select.");
-                Style.Normal("Press Escape to go back.");
+                Style.Normal($"Press Escape to {Style.ErrorRood}go back.");
             });
 
             if (choice == -1)
@@ -280,7 +280,7 @@ public class AddReservation
                 {
                     RestaurantMap.DrawMap(reservationDate, barSeats);
                     Style.Normal("Are you sure?");
-                });
+                }, true);
 
                 if (yesNoChoice == 2)
                 {

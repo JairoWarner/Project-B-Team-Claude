@@ -18,7 +18,7 @@ public class MenuManagement
             "Add to menu",
             "Remove from menu",
             "Add food to restaurant",
-            "Go back"
+            $"{Style.ErrorRood}Go back"
         ];
 
         while (true)
@@ -63,7 +63,7 @@ public class MenuManagement
                 menu.Add($"{i + 1}. {menus[i].Name}");
             }
 
-            menu.Add("0. Go back");
+            menu.Add($"{Style.ErrorRood}0. Go back");
 
             int choice = ArrowNavigation.PrintMenu(menu.ToArray(), () =>
             {

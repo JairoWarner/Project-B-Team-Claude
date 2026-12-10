@@ -9,7 +9,7 @@ public class AccountInfo
             "1: Personal info",
             $"2: Past reservations {Style.Rood}(Under Construction){Style.Reset}",
             $"3: Past bills {Style.Rood}(Under Construction){Style.Reset}",
-            "Go back"
+            $"{Style.ErrorRood}Go back"
         ];
 
         int MenuChoice = 0;
@@ -49,11 +49,11 @@ public class AccountInfo
 
         string[][] PersonalInfo = new string[5][];
         
-        PersonalInfo[0] = new string[] {$"Name: {account.FullName}", "Edit Name", "Back"};
-        PersonalInfo[1] = new string[] {$"Date of birth: {account.DateOfBirth}", "Edit Date of birth", "Back"};
-        PersonalInfo[2] = new string[] {$"Email: {account.EmailAddress}", "Edit Email", "Back"};
-        PersonalInfo[3] = new string[] {$"Phone number: {account.Phone}", "Edit Phone Number", "Back"};
-        PersonalInfo[4] = new string[] {"Go back"};
+        PersonalInfo[0] = new string[] {$"Name: {account.FullName}", "Edit Name", $"{Style.ErrorRood}Go Back"};
+        PersonalInfo[1] = new string[] {$"Date of birth: {account.DateOfBirth}", "Edit Date of birth", $"{Style.ErrorRood}Go Back"};
+        PersonalInfo[2] = new string[] {$"Email: {account.EmailAddress}", "Edit Email", $"{Style.ErrorRood}Go Back"};
+        PersonalInfo[3] = new string[] {$"Phone number: {account.Phone}", "Edit Phone Number", $"{Style.ErrorRood}Go Back"};
+        PersonalInfo[4] = new string[] {$"{Style.ErrorRood}Go back{Style.Reset}"};
 
         (int, int) InfoChoice = (0, 0);
         

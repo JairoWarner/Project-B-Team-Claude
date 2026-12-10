@@ -9,7 +9,7 @@ public class AdminEditReservation
         List<ReservationModel> reservations = _logic.GetReservations();
 
         ReservationModel reservationToEdit = reservations[choice - 1];
-        string[] fieldsToEdit = { "Date and time", "Number of people", "Table", "Back" };
+        string[] fieldsToEdit = { "Date and time", "Number of people", "Table", $"{Style.ErrorRood}Go Back" };
         int fieldChoice = ArrowNavigation.PrintMenu(fieldsToEdit);
         AddReservation reservationInput = new();
 

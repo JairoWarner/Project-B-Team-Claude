@@ -13,7 +13,7 @@ public class CustomerMenu
             "4: Food menu",
             "5: About Us",
             "6: Reviews",
-            "7: Log out"
+            $"{Style.ErrorRood}7: Log out"
         ];
         
         while (true)

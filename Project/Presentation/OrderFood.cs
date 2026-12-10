@@ -147,7 +147,7 @@ public class OrderFood
     {
         while (true)
         {
-            string[] menu = ["1: Order", "2: Information", "3: Back"];
+            string[] menu = ["1: Order", "2: Information", $"{Style.ErrorRood}3: Go Back"];
 
             int choice = ArrowNavigation.PrintMenu(menu, () =>
             {
@@ -349,7 +349,7 @@ private void ShowMenu(MenuModel menu, List<FoodModel> foods)
             "+ Add one",
             "- Remove one",
             "Remove item",
-            "Back"
+            $"{Style.ErrorRood}Go Back"
         ];
 
         while (true)

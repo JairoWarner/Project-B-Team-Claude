@@ -45,7 +45,7 @@ public class AdminAddRes
                 }
                 else
                 {
-                    Style.Normal("Enter the email of the customer. (Press M to go back)");
+                    Style.Normal($"Enter the email of the customer. (Press M to {Style.ErrorRood}go back)");
                     string? email = Console.ReadLine();
 
                     if (email?.ToUpper() == "M")

@@ -46,7 +46,7 @@ public class ManageReservaions
                     $"Table {reservation.SelectedTableId}, {reservation.NumberOfPeople} people, Status: {reservation.Status}",
                     "Cancel reservation",
                     "Edit Reservation",
-                    "Back"
+                    $"{Style.ErrorRood}Go Back"
                 });
             }
 
