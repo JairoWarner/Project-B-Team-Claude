@@ -32,20 +32,20 @@ public class AdminEditReservation
                 break;
 
             case 3:
-                List<int>? selectedTableIds = reservationInput.AskTable(
-                    reservationToEdit.ReservationTime,
-                    reservationToEdit.NumberOfPeople,
-                    reservationToEdit.Id);
-                if (selectedTableIds is null || selectedTableIds.Count == 0)
-                    return;
-
-                reservationToEdit.SelectedTableId = selectedTableIds[0];
                 break;
 
             case 4:
                 return;
         }
 
+        List<int>? selectedTableIds = reservationInput.AskTable(
+            reservationToEdit.ReservationTime,
+            reservationToEdit.NumberOfPeople,
+            reservationToEdit.Id);
+        if (selectedTableIds is null || selectedTableIds.Count == 0)
+            return;
+
+        reservationToEdit.SelectedTableId = selectedTableIds[0];
         SaveReservation(reservationToEdit);
     }
 
