@@ -221,7 +221,7 @@ public static class ArrowNavigation
             if (InputKey.Key == ConsoleKey.Enter)
                 return selectedTable;
 
-            if (InputKey.Key == ConsoleKey.Escape)
+            if (InputKey.Key == ConsoleKey.G)
                 return -1;
             
             row = Math.Clamp(row, 0, menu.Length - 1);

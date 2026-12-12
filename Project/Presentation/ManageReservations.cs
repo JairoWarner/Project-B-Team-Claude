@@ -107,9 +107,8 @@ public class ManageReservaions
                 }
 
                 displayedReservations = reservations
-                    .Where(r => (!userId.HasValue || r.UserID == userId.Value)
-                                && (!reservationDate.HasValue || r.ReservationDate.Date == reservationDate.Value))
-                    .ToList();
+                                        .Where(r => (!userId.HasValue || r.UserID == userId.Value) && (!reservationDate.HasValue || r.ReservationDate.Date == reservationDate.Value))
+                                        .ToList();
                 currentPage = 0;
                 totalPages = Math.Max(1, (int)Math.Ceiling((double)displayedReservations.Count / pageSize));
                 continue;

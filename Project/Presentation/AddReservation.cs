@@ -253,7 +253,7 @@ public class AddReservation
 
                 Style.Normal("Use the arrow keys to navigate.");
                 Style.Normal("Press Enter to select.");
-                Style.Normal($"Press Escape to {Style.ErrorRood}go back.");
+                Style.Normal($"Press 'G' to {Style.ErrorRood}go back.");
             });
 
             if (choice == -1)

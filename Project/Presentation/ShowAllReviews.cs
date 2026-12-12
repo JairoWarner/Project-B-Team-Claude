@@ -1,6 +1,4 @@
-﻿namespace Project.Presentation;
-
-public class ShowAllReviews
+﻿public class ShowAllReviews
 {
     private static string FullStar = "\u2605";
     private static string HalfStar = "\u2BE8";
