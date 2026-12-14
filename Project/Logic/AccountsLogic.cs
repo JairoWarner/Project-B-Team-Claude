@@ -51,16 +51,10 @@ public class AccountsLogic
         AccountModel? acc = _access.GetByEmail(email);
 
         if (acc == null)
-        {
-            Style.Error("Email or password is invalid");
             return null;
-        }
 
         if (!VerifyPassword(password, acc.Password))
-        {
-            Style.Error("Email or password is invalid");
             return null;
-        }
 
         CurrentAccount = acc;
         return acc;

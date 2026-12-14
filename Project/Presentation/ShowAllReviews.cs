@@ -7,25 +7,65 @@
     
     public static void PrintAllReviews()
     {
-        Console.Clear();
+        int currentPage = 0;
+        int pageSize = 5;
+
         double rating = _logic.CalculateAverageRating();
-        
-        Console.WriteLine($"Restaurant rating:\n{StarCalc(rating)} {rating}/5\n");
-        Style.Normal($"{Style.LightGrey}──────────────────────────────────────\n");
-        
         List<ReviewModel> reviews = _logic.GetAllReviews();
 
-        foreach (ReviewModel review in reviews)
-        {
-            string name = _logic.GetNameById(review.AccountId);
-            Style.Normal($"{name} On: {review.CreatedAt}\n\nRating: {StarCalc(review.Rating)} {review.Rating}/5\n\n{review.ReviewText}\n");
-            Style.Normal($"{Style.LightGrey}──────────────────────────────────────\n");
-        }
-        
-        Style.Normal($"Press {Style.Groen}Enter{Style.Reset} when done");
-        Console.ReadLine();
+        int totalPages = Math.Max(1, (int)Math.Ceiling((double)reviews.Count / pageSize));
 
-        RestaurantReviews.ReviewStart();
+        while (true)
+        {
+            List<ReviewModel> page = reviews
+                .Skip(currentPage * pageSize)
+                .Take(pageSize)
+                .ToList();
+            
+            List<string> menuList = new();
+
+            if (currentPage < totalPages - 1)
+                menuList.Add($"Next Page -->");
+
+            if (currentPage > 0)
+                menuList.Add($"Previous Page <--");
+
+            menuList.Add($"{Style.ErrorRood}Go back");
+            
+            string[] menu = menuList.ToArray();
+
+            int choice = ArrowNavigation.PrintMenu(menu, () =>
+            {
+                Console.WriteLine($"Restaurant rating:\n{StarCalc(rating)} {rating}/5\n");
+                Style.Normal($"Page {currentPage + 1} of {totalPages}\n");
+                Style.Normal($"{Style.LightGrey}──────────────────────────────────────\n");
+
+                if (reviews.Count == 0)
+                    Style.Error("No reviews found.");
+
+                foreach (ReviewModel review in page)
+                {
+                    string name = _logic.GetNameById(review.AccountId);
+
+                    Style.Normal($"{name} On: {review.CreatedAt}\n\n" + $"Rating: {StarCalc(review.Rating)} {review.Rating}/5\n\n" + $"{review.ReviewText}\n");
+                    Style.Normal($"{Style.LightGrey}──────────────────────────────────────\n");
+                }
+            });
+            
+            string selectedOption = menu[choice - 1];
+            
+            if (selectedOption.Contains("Next Page"))
+                currentPage++;
+
+            if (selectedOption.Contains("Previous Page"))
+                currentPage--;
+
+            if (selectedOption.Contains("Go back"))
+            {
+                RestaurantReviews.ReviewStart();
+                return;
+            }
+        }
     }
     
     public static string StarCalc(double rating)

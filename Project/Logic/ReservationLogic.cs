@@ -14,6 +14,13 @@ public class ReservationLogic
     private ReservationAccess _access = new();
     private readonly RestaurantTableAccess _tableAccess = new();
 
+    public List<string> HasVisited()
+    {
+        DateTime moment = DateTime.Now;
+        
+        return _access.GetPastReservationUsers(moment);
+    }
+
     public int LimitPeople(int numberOfPeople)
     {
         return 0;

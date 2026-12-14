@@ -146,4 +146,15 @@ public class ReservationAccess
             throw new InvalidOperationException("Reservation not found or the selected table is no longer available.");
         }
     }
+
+    public List<string> GetPastReservationUsers(DateTime moment)
+    {
+        string sql = $@"
+        SELECT DISTINCT a.FullName
+        FROM {Table} r
+        INNER JOIN Account a ON r.UserID = a.Id
+        WHERE r.Date < @Moment";
+
+        return _connection.Query<string>(sql, new { Moment = moment }).ToList();
+    }
 }

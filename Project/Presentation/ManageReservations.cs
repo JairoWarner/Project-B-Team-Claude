@@ -45,10 +45,15 @@ public class ManageReservaions
                 });
             }
 
-            menuList.Add(new string[] { $"\n{Style.LightGrey}Next Page -->" });
-            menuList.Add(new string[] { $"{Style.LightGrey}Previous Page <--" });
+            if (currentPage < totalPages - 1)
+                menuList.Add(new string[] { $"\n{Style.LightGrey}Next Page -->" });
+            
+            if (currentPage > 0)
+                menuList.Add(new string[] { $"{Style.LightGrey}Previous Page <--" });
+            
             if (admin)
                 menuList.Add(new string[] { "Search reservations" });
+            
             menuList.Add(new string[] { $"\n{Style.ErrorRood}Go back" });
             
             string[][] menu = menuList.ToArray();
@@ -65,9 +70,6 @@ public class ManageReservaions
             {
                 return;
             }
-
-            int previousPageChoice = menu.Length - (admin ? 2 : 1);
-            int nextPageChoice = previousPageChoice - 1;
 
             if (admin && resChoice.Item1 == menu.Length - 1)
             {
@@ -113,20 +115,18 @@ public class ManageReservaions
                 totalPages = Math.Max(1, (int)Math.Ceiling((double)displayedReservations.Count / pageSize));
                 continue;
             }
+            
+            string selectedOption = menu[resChoice.Item1 - 1][0];
 
-            if (resChoice.Item1 == previousPageChoice)
+            if (selectedOption.Contains("Next Page"))
             {
-                if (currentPage > 0)
-                    currentPage--;
-                
+                currentPage++;
                 continue;
             }
 
-            if (resChoice.Item1 == nextPageChoice)
+            if (selectedOption.Contains("Previous Page"))
             {
-                if (currentPage < totalPages - 1)
-                    currentPage++;
-                
+                currentPage--;
                 continue;
             }
 
@@ -158,10 +158,11 @@ public class ManageReservaions
                     Console.ReadLine();
                     return;
                 case 2:
-                    AdminEditReservation.EditReservation(resChoice.Item1);
+                    AdminEditReservation.EditReservation(page[resChoice.Item1 - 1].Id);
                     break;
                 case 3:
-                    Style.Error("Not implemented yet");
+                    ManageResMenu manageResMenu = new();
+                    manageResMenu.ManageRes();
                     break;
             }
         }

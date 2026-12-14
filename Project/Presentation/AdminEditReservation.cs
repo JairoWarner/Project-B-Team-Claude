@@ -2,11 +2,18 @@ public class AdminEditReservation
 {
     private static readonly ReservationLogic _logic = new();
 
-    public static void EditReservation(int choice)
+    public static void EditReservation(long id)
     {
         List<ReservationModel> reservations = _logic.GetReservations();
 
-        ReservationModel reservationToEdit = reservations[choice - 1];
+        ReservationModel? reservationToEdit = reservations.FirstOrDefault(r => r.Id == id);
+
+        if (reservationToEdit == null)
+        {
+            Style.Error("Reservation not found.");
+            Console.ReadKey(true);
+            return;
+        }
         string[] fieldsToEdit = { "Date and time", "Number of people", "Table", $"{Style.ErrorRood}Go Back" };
         int fieldChoice = ArrowNavigation.PrintMenu(fieldsToEdit);
         AddReservation reservationInput = new();

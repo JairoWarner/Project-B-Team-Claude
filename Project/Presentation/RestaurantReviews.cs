@@ -2,6 +2,8 @@
 
 public static class RestaurantReviews
 {
+    private static ReviewLogic _logic =  new ReviewLogic();
+    
     public static void ReviewStart()
     {
         Console.Clear();
@@ -19,12 +21,26 @@ public static class RestaurantReviews
         switch (choice)
         {
             case 1:
+                if (!_logic.GetAllReservationUsers())
+                {
+                    Style.Normal("You can only leave a review after dining with us.");
+                    Console.ReadLine();
+                    ReviewStart();
+                    break;
+                }
                 AddReview.CreateReview();
                 break;
             case 2:
                 ShowAllReviews.PrintAllReviews();
                 break;
             case 3:
+                if (!_logic.GetAllReservationUsers())
+                {
+                    Style.Normal("You can only leave a review after dining with us.");
+                    Console.ReadLine();
+                    ReviewStart();
+                    break;
+                }
                 ManageReviews.Start();
                 break;
             case 4:
